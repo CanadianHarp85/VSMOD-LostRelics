@@ -27,7 +27,7 @@
    "ancient": true
   },
   "quantitySlots": {
-   "ancient": 4
+   "ancient": 1
   },
   "dialogTitleLangCode": {
    "ancient": "lostrelics:ancientchest-title"
@@ -36,7 +36,7 @@
    "ancient": 72
   },
   "retrieveOnly": {
-   "ancient": false
+   "ancient": true
   },
   "shape": {
    "ancient": "game:block/wood/chest/owl"

@@ -25,12 +25,20 @@ namespace LostRelics
             "circlet-enoch", "circlet-awareness", "circlet-minerology", "hephaestushammer",
             "gliderframe", "magiccarpet",
             "scroll-everform", "scroll-avaloy", "scroll-valkoyev", "scroll-ascendance", "scroll-reconstruction",
-            "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "ancienttablet"
+            "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "ancienttablet",
+            "game:gear-temporal"
         };
 
         bool rolled;
         bool bomb;
         bool fusing;
+
+        /// <summary>One slot, holding exactly one item; players can take it but never put anything in.</summary>
+        protected override void InitInventory(Block block)
+        {
+            base.InitInventory(block);
+            if (Inventory != null) Inventory.PutLocked = true;
+        }
 
         public override void Initialize(ICoreAPI api)
         {
@@ -47,7 +55,7 @@ namespace LostRelics
         void PutRelic()
         {
             var code = RelicPool[Api.World.Rand.Next(RelicPool.Length)];
-            var loc = new AssetLocation(LostRelicsMod.Domain, code);
+            var loc = code.Contains(":") ? new AssetLocation(code) : new AssetLocation(LostRelicsMod.Domain, code);
             ItemStack stack = null;
             var item = Api.World.GetItem(loc);
             if (item != null) stack = new ItemStack(item);
@@ -58,10 +66,10 @@ namespace LostRelics
                 if (block != null) stack = new ItemStack(block);
             }
             if (stack == null) return;
-            foreach (var slot in Inventory)
-            {
-                if (slot.Empty) { slot.Itemstack = stack; slot.MarkDirty(); break; }
-            }
+            stack.StackSize = 1;
+            var first = Inventory[0];
+            first.Itemstack = stack;
+            first.MarkDirty();
         }
 
         public override bool OnPlayerRightClick(IPlayer byPlayer, BlockSelection blockSel)
