@@ -1,0 +1,92 @@
+{
+ "code": "reclamationpick",
+ "class": "LostRelicsTempPick",
+ "maxstacksize": 1,
+ "tool": "pickaxe",
+ "tooltier": 5,
+ "durability": 9999,
+ "miningspeed": {
+  "stone": 9,
+  "ore": 9,
+  "metal": 9
+ },
+ "attackpower": 2.5,
+ "attackRange": 2.3,
+ "shape": {
+  "base": "game:item/tool/pickaxe-iron"
+ },
+ "textures": {
+  "metal": {
+   "base": "lostrelics:item/metal-magicsteel"
+  }
+ },
+ "heldTpHitAnimation": "breaktool",
+ "materialDensity": 7800,
+ "guiTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": -89,
+   "y": 41,
+   "z": 33
+  },
+  "origin": {
+   "x": 0.48,
+   "y": 0,
+   "z": 0.38
+  },
+  "scale": 2.6
+ },
+ "fpHandTransform": {
+  "translation": {
+   "x": 0.0468,
+   "y": 0.1,
+   "z": 0
+  },
+  "rotation": {
+   "x": 15,
+   "y": 15,
+   "z": 90
+  },
+  "scale": 2.5
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 3.5
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.75,
+   "y": 0.01,
+   "z": -0.64
+  },
+  "rotation": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 0.8
+ }
+}

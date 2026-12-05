@@ -191,3 +191,24 @@ shape('item/magiccarpet', {'carpet': 'lostrelics:item/carpet', 'tassel': 'lostre
     box('roll', [2,0,6],[14,4,10], '#carpet'), box('tie1', [4,-0.2,5.8],[5,4.2,10.2], '#tassel'), box('tie2', [11,-0.2,5.8],[12,4.2,10.2], '#tassel'),
 ])
 print('ok')
+
+# ---------------------------------------------------------------- v1.1.0 additions
+tex('item/metal-magicsteel', (120,150,185), 10, metal(0,5))
+tex('item/metal-iron', (95,92,90), 12, metal(0,6))
+for n, c in {'blue':(50,90,220),'pearl':(225,230,240),'ochre':(200,160,60),'drift':(120,150,120)}.items():
+    def gem(im, c=c):
+        d = ImageDraw.Draw(im)
+        d.rectangle([0,0,15,15], fill=c+(255,))
+        d.line([1,1,6,6], fill=(255,255,255,255)); d.point([2,1],(255,255,255,255))
+        for y in range(16):
+            for x in range(16):
+                r,g,b,a = im.getpixel((x,y)); k = 1.15 - (x+y)/40
+                im.putpixel((x,y),(min(255,int(r*k)),min(255,int(g*k)),min(255,int(b*k)),255))
+    tex('item/gem-' + n, c, 0, gem)
+# circlet: thin headband ring + front gem with little points
+shape('item/circlet', {'metal': 'lostrelics:item/metal-silver', 'gem': 'lostrelics:item/gem-blue'}, [
+    box('c1', [3,0,3],[13,1,3.75], '#metal'), box('c2', [3,0,12.25],[13,1,13], '#metal'),
+    box('c3', [3,0,3.75],[3.75,1,12.25], '#metal'), box('c4', [12.25,0,3.75],[13,1,12.25], '#metal'),
+    box('crest', [6.5,0,1.5],[9.5,1.5,3], '#metal'), box('p1', [5.5,0,2],[6.5,1,3], '#metal'), box('p2', [9.5,0,2],[10.5,1,3], '#metal'),
+    box('gem', [7,0.75,1.75],[9,2,2.75], '#gem'),
+])

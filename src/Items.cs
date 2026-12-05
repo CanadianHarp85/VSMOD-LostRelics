@@ -20,6 +20,7 @@ namespace LostRelics
             string slot = Attributes?["jewelrySlot"].AsString();
             if (slot != null) dsc.AppendLine(Lang.Get("lostrelics:wear-in", Lang.Get("lostrelics:slot-" + slot)));
             dsc.AppendLine(Lang.Get("lostrelics:desc-" + Code.Path));
+            if (Code.Path == "necklace-reclamation") dsc.AppendLine(Reclamation.ChargeText(inSlot.Itemstack));
         }
     }
 

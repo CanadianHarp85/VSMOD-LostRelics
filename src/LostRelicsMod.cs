@@ -31,6 +31,13 @@ namespace LostRelics
             { "gauntlet-fire", "fire" },
             { "belt-lifting", "lifting" },
             { "belt-light", "light" },
+            { "necklace-respiration", "respiration" },
+            { "necklace-reclamation", "reclamation" },
+            { "belt-bells", "bells" },
+            { "belt-anchors", "anchors" },
+            { "circlet-enoch", "enoch" },
+            { "circlet-awareness", "awareness" },
+            { "circlet-minerology", "minerology" },
         };
 
         static readonly string[] FortunaStats = { "animalLootDropRate", "forageDropRate", "oreDropRate", "wildCropDropRate", "vesselContentsDropRate" };
@@ -63,6 +70,7 @@ namespace LostRelics
             api.RegisterItemClass("LostRelicsJewelry", typeof(ItemJewelry));
             api.RegisterItemClass("LostRelicsScroll", typeof(ItemRelicScroll));
             api.RegisterItemClass("LostRelicsGliderFrame", typeof(ItemGliderFrame));
+            api.RegisterItemClass("LostRelicsTempPick", typeof(ItemTempPickaxe));
             api.RegisterBlockEntityClass("LostRelicsAncientChest", typeof(BlockEntityAncientChest));
             api.RegisterBlockEntityClass("LostRelicsEffigy", typeof(BlockEntityEffigy));
             api.RegisterBlockEntityClass("LostRelicsTablet", typeof(BlockEntityAncientTablet));
@@ -94,6 +102,8 @@ namespace LostRelics
             api.Event.RegisterGameTickListener(OnServerTick1s, 1000);
             Effigies.StartServer(api);
             Animalism.StartServer(api);
+            Reclamation.StartServer(api);
+            Minerology.StartServer(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -144,6 +154,7 @@ namespace LostRelics
 
         public void DropJewelryOnDeath(IPlayer player)
         {
+            Reclamation.TryTrigger(player);
             if (!serverInvs.TryGetValue(player.PlayerUID, out var inv) || inv.Empty) return;
             // Vanilla drops backpacks whole with their contents; the extra bag does the same here,
             // so nothing is duplicated.
@@ -210,6 +221,7 @@ namespace LostRelics
                 if (sapi.World.ElapsedMilliseconds < until) return 0;
                 NoFallUntil.Remove(ent.EntityId);
             }
+            if (src.Source == EnumDamageSource.Fall && Worn(ent, "anchors") && (ent.FeetInLiquid || ent.Swimming || ent.Swimming)) return 0;
             if (src.Type == EnumDamageType.Fire && Worn(ent, "fire")) dmg *= 0.9f;
             return dmg;
         }
@@ -232,6 +244,7 @@ namespace LostRelics
             api.Event.LevelFinalize += OnClientLevelFinalize;
             JewelryTab.Setup(api, this);
             ClientEffects.Start(api);
+            DrifterSenses.Start(api);
         }
 
         void OnClientLevelFinalize()

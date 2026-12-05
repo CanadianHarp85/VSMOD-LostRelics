@@ -81,6 +81,28 @@ namespace LostRelics
             Try("PlayerInventoryManager.OnDeath", () => h.Patch(AccessTools.Method(AccessTools.TypeByName("Vintagestory.Common.PlayerInventoryManager"), "OnDeath"), postfix: M(nameof(OnDeathPostfix))));
 
             // Ancient Chest worldgen.
+            // Second batch
+            Try("EntityBehaviorBreathe.HasAir", () => h.Patch(AccessTools.PropertyGetter(typeof(EntityBehaviorBreathe), nameof(EntityBehaviorBreathe.HasAir)), postfix: M(nameof(HasAirPostfix))));
+            Try("PModuleInLiquid.HandleSwimming", () => h.Patch(AccessTools.Method(typeof(PModuleInLiquid), nameof(PModuleInLiquid.HandleSwimming)), prefix: M(nameof(SwimPrefix))));
+            Try("PModulePlayerInLiquid.HandleSwimming", () => h.Patch(AccessTools.Method(typeof(PModulePlayerInLiquid), nameof(PModulePlayerInLiquid.HandleSwimming)), prefix: M(nameof(SwimPrefix))));
+            Try("AiTaskBellAlarm.ShouldExecute", () => h.Patch(AccessTools.Method(typeof(AiTaskBellAlarm), nameof(AiTaskBellAlarm.ShouldExecute)), postfix: M(nameof(BellAlarmPostfix))));
+            Try("AiTaskBellAlarmR.ShouldExecute", () =>
+            {
+                var t = AccessTools.TypeByName("Vintagestory.GameContent.AiTaskBellAlarmR");
+                var m = t == null ? null : AccessTools.Method(t, "ShouldExecute");
+                if (m != null && m.DeclaringType == t) h.Patch(m, postfix: M(nameof(BellAlarmRPostfix)));
+            });
+            Try("CollectibleObject.GetMiningSpeed", () => h.Patch(AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.GetMiningSpeed)), postfix: M(nameof(MiningSpeedPostfix))));
+            {
+                Try("ClientMain.PlaySoundAt", () =>
+                {
+                    var cm = AccessTools.TypeByName("Vintagestory.Client.NoObf.ClientMain");
+                    if (cm == null) return; // dedicated server
+                    var m = AccessTools.Method(cm, "PlaySoundAt", new[] { typeof(AssetLocation), typeof(double), typeof(double), typeof(double), typeof(IPlayer), typeof(EnumSoundType), typeof(float), typeof(float), typeof(float) });
+                    h.Patch(m, prefix: M(nameof(ServerSoundPrefix)));
+                });
+            }
+
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
 
@@ -169,6 +191,8 @@ namespace LostRelics
             catch { }
             string path = attacker?.Code?.Path;
             if (path == null) return;
+            if (Reclamation.IsHidden(target)) { __result = false; return; }
+            if (path.StartsWith("bell") && LostRelicsMod.Worn(target, "bells")) { __result = false; return; }
 
             if (path.StartsWith("drifter"))
             {
@@ -263,6 +287,81 @@ namespace LostRelics
         {
             try { AncientChestWorldgen.AfterSchematicPlaced(__instance, blockAccessor, worldForCollectibleResolve, startPos); }
             catch (Exception e) { worldForCollectibleResolve?.Logger.Warning("[lostrelics] Ancient chest worldgen failed: {0}", e.Message); }
+        }
+    
+        // ---------------------------------------------------------------- Necklace of Respiration
+
+        static readonly FieldInfo behaviorEntity = AccessTools.Field(typeof(EntityBehavior), "entity");
+
+        static void HasAirPostfix(EntityBehaviorBreathe __instance, ref bool __result)
+        {
+            if (__result) return;
+            if (behaviorEntity?.GetValue(__instance) is EntityPlayer ep && LostRelicsMod.Worn(ep, "respiration")) __result = true;
+        }
+
+        // ---------------------------------------------------------------- Belt of Anchors
+
+        static bool SwimPrefix(Entity entity, EntityPos pos, EntityControls controls, float dt)
+        {
+            if (!(entity is EntityPlayer ep) || !LostRelicsMod.Worn(ep, "anchors") || controls.IsFlying) return true;
+            // Walk along the bottom: no swimming strokes, no buoyancy, steady sinking.
+            double speed = 0.9;
+            pos.Motion.Add(controls.WalkVector.X * speed, 0, controls.WalkVector.Z * speed);
+            if (entity.OnGround || entity.CollidedVertically && pos.Motion.Y <= 0)
+            {
+                if (controls.Jump) pos.Motion.Y = 0.09;
+            }
+            else
+            {
+                pos.Motion.Y = System.Math.Max(-0.12, pos.Motion.Y - 0.012 * dt * 60);
+            }
+            return false;
+        }
+
+        // ---------------------------------------------------------------- Belt of Bells
+
+        static readonly FieldInfo bellTarget = AccessTools.Field(typeof(AiTaskBellAlarm), "targetEntity");
+
+        static void BellAlarmPostfix(AiTaskBellAlarm __instance, ref bool __result)
+        {
+            if (!__result) return;
+            if (bellTarget?.GetValue(__instance) is EntityPlayer ep && (LostRelicsMod.Worn(ep, "bells") || Reclamation.IsHidden(ep)))
+            {
+                bellTarget.SetValue(__instance, null);
+                __result = false;
+            }
+        }
+
+        static void BellAlarmRPostfix(object __instance, ref bool __result)
+        {
+            if (!__result) return;
+            var f = AccessTools.Field(__instance.GetType(), "targetEntity");
+            var t = f?.GetValue(__instance) as EntityPlayer;
+            if (t == null)
+            {
+                var p = AccessTools.Property(__instance.GetType(), "TargetEntity");
+                t = p?.GetValue(__instance) as EntityPlayer;
+            }
+            if (t != null && (LostRelicsMod.Worn(t, "bells") || Reclamation.IsHidden(t))) __result = false;
+        }
+
+        // ---------------------------------------------------------------- Circlet of Minerology
+
+        static void MiningSpeedPostfix(Block block, IPlayer forPlayer, ref float __result)
+        {
+            var e = forPlayer?.Entity;
+            if (e == null || block == null) return;
+            if (block.BlockMaterial != EnumBlockMaterial.Stone && block.BlockMaterial != EnumBlockMaterial.Ore) return;
+            if (e.WatchedAttributes.GetBool("lostrelics:" + Minerology.ActiveFlag)) __result *= 2f;
+        }
+
+        // ---------------------------------------------------------------- Circlet of Enoch
+
+        static void ServerSoundPrefix(AssetLocation location, ref float volume)
+        {
+            if (location?.Path == null || !location.Path.Contains("drifter")) return;
+            var e = (LostRelicsMod.ClientInstance?.Api as ICoreClientAPI)?.World?.Player?.Entity;
+            if (e != null && LostRelicsMod.Worn(e, "enoch")) volume *= 0.4f;
         }
     }
 }

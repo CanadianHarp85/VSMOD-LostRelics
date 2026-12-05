@@ -31,12 +31,35 @@ jewelry('necklace', 'necklace', {
   "fortuna": {"metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-green"}},
   "animalism": {"metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-teal"}},
   "procurement": {"metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-red"}},
-  "skulls": {"metal": {"base": "lostrelics:item/metal-bone"}, "gem": {"base": "lostrelics:item/gem-black"}}})
+  "skulls": {"metal": {"base": "lostrelics:item/metal-bone"}, "gem": {"base": "lostrelics:item/gem-black"}},
+  "respiration": {"metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-pearl"}},
+  "reclamation": {"metal": {"base": "lostrelics:item/metal-magicsteel"}, "gem": {"base": "lostrelics:item/gem-blue"}}})
 jewelry('gauntlet', 'gauntlet', {
   "fire": {"metal": {"base": "lostrelics:item/metal-dark"}, "gem": {"base": "lostrelics:item/gem-fire"}, "leather": {"base": "lostrelics:item/leather-dark"}}})
 jewelry('belt', 'belt', {
   "lifting": {"leather": {"base": "lostrelics:item/leather"}, "metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}},
-  "light": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-white"}}})
+  "light": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-white"}},
+  "bells": {"leather": {"base": "lostrelics:item/leather"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-ochre"}},
+  "anchors": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-iron"}, "gem": {"base": "lostrelics:item/gem-aqua"}}})
+jewelry('circlet', 'circlet', {
+  "enoch": {"metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-drift"}},
+  "awareness": {"metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-red"}},
+  "minerology": {"metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}}})
+
+# Necklace of Reclamation's temporary pickaxe: steel-grade, vanishes after 90 s, never in creative tabs
+W('itemtypes/reclamationpick.json', {
+  "code": "reclamationpick", "class": "LostRelicsTempPick", "maxstacksize": 1,
+  "tool": "pickaxe", "tooltier": 5, "durability": 9999,
+  "miningspeed": {"stone": 9, "ore": 9, "metal": 9},
+  "attackpower": 2.5, "attackRange": 2.3,
+  "shape": {"base": "game:item/tool/pickaxe-iron"},
+  "textures": {"metal": {"base": "lostrelics:item/metal-magicsteel"}},
+  "heldTpHitAnimation": "breaktool",
+  "materialDensity": 7800,
+  "guiTransform": {"translation": T(0,0,0), "rotation": T(-89,41,33), "origin": T(0.48,0,0.38), "scale": 2.6},
+  "fpHandTransform": {"translation": T(0.0468,0.1,0), "rotation": T(15,15,90), "scale": 2.5},
+  "groundTransform": {"translation": T(0,0,0), "rotation": T(0,0,0), "origin": T(0.5,0,0.5), "scale": 3.5},
+  "tpHandTransform": {"translation": T(-0.75,0.01,-0.64), "rotation": T(0,1,0), "origin": T(0.5,0,0.5), "scale": 0.8}})
 
 scrolls = ["everform", "avaloy", "valkoyev", "ascendance", "reconstruction"]
 W('itemtypes/scroll.json', {

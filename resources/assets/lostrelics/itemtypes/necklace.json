@@ -9,7 +9,9 @@
     "fortuna",
     "animalism",
     "procurement",
-    "skulls"
+    "skulls",
+    "respiration",
+    "reclamation"
    ]
   }
  ],
@@ -50,6 +52,22 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-black"
+   }
+  },
+  "*-respiration": {
+   "metal": {
+    "base": "lostrelics:item/metal-silver"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-pearl"
+   }
+  },
+  "*-reclamation": {
+   "metal": {
+    "base": "lostrelics:item/metal-magicsteel"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-blue"
    }
   }
  },

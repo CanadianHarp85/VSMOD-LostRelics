@@ -7,7 +7,9 @@
    "code": "type",
    "states": [
     "lifting",
-    "light"
+    "light",
+    "bells",
+    "anchors"
    ]
   }
  ],
@@ -38,6 +40,28 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-white"
+   }
+  },
+  "*-bells": {
+   "leather": {
+    "base": "lostrelics:item/leather"
+   },
+   "metal": {
+    "base": "lostrelics:item/metal-gold"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-ochre"
+   }
+  },
+  "*-anchors": {
+   "leather": {
+    "base": "lostrelics:item/leather-dark"
+   },
+   "metal": {
+    "base": "lostrelics:item/metal-iron"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-aqua"
    }
   }
  },
