@@ -18,6 +18,12 @@
  "textures": {
   "metal": {
    "base": "lostrelics:item/metal-magicsteel"
+  },
+  "handle": {
+   "base": "game:block/wood/debarked/oak"
+  },
+  "string": {
+   "base": "game:item/resource/string"
   }
  },
  "heldTpHitAnimation": "breaktool",

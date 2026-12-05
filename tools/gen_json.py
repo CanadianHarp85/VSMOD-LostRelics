@@ -53,7 +53,7 @@ W('itemtypes/reclamationpick.json', {
   "miningspeed": {"stone": 9, "ore": 9, "metal": 9},
   "attackpower": 2.5, "attackRange": 2.3,
   "shape": {"base": "game:item/tool/pickaxe-iron"},
-  "textures": {"metal": {"base": "lostrelics:item/metal-magicsteel"}},
+  "textures": {"metal": {"base": "lostrelics:item/metal-magicsteel"}, "handle": {"base": "game:block/wood/debarked/oak"}, "string": {"base": "game:item/resource/string"}},
   "heldTpHitAnimation": "breaktool",
   "materialDensity": 7800,
   "guiTransform": {"translation": T(0,0,0), "rotation": T(-89,41,33), "origin": T(0.48,0,0.38), "scale": 2.6},
@@ -173,3 +173,18 @@ W('entities/magiccarpet.json', {
   "sounds": {}})
 
 print('json ok')
+
+# Hammer of Hephaestus Successor: steel-hammer stats, never breaks, keeps anvil work hot
+W('itemtypes/hephaestushammer.json', {
+  "code": "hephaestushammer", "class": "LostRelicsHephaestusHammer", "maxstacksize": 1,
+  "tags": ["tool", "tool-hammer"],
+  "attributes": {"rememberToolModeWhenBroken": True, "heldItemPitchFollow": 0.9},
+  "behaviors": [{"name": "AnimationAuthoritative"}],
+  "tool": "hammer", "tooltier": 5, "attackpower": 2.5,
+  "heldTpHitAnimation": "smithingwide",
+  "shape": {"base": "game:item/tool/hammer"},
+  "textures": {"metal": {"base": "lostrelics:item/metal-hephaestus"}, "wood": {"base": "game:item/tool/handle"}},
+  "creativeinventory": CREATIVE, "materialDensity": 7800,
+  "guiTransform": {"translation": T(0,0,0), "rotation": T(-77,46,8), "origin": T(0.59,0.5,0.49), "scale": 2.6},
+  "groundTransform": {"translation": T(0,0,0), "rotation": T(0,0,0), "origin": T(0.5,0.45,0.5), "scale": 4.5},
+  "tpHandTransform": {"translation": T(-0.65,-0.48,-0.52), "rotation": T(90,1,0), "scale": 1}})

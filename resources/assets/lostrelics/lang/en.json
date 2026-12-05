@@ -71,7 +71,7 @@
  "item-circlet-minerology": "Circlet of Minerology",
  "item-reclamationpick": "Reclaimer's Pickaxe",
  "desc-necklace-respiration": "You can breathe underwater.",
- "desc-necklace-reclamation": "When you die, you return within 16 blocks of where you fell, invisible to enemies and holding a magic steel pickaxe for 90 seconds. Recharges after 12 hours of play while worn.",
+ "desc-necklace-reclamation": "When you die, you return within 16 blocks of where you fell, invisible to enemies and holding a magic steel pickaxe for 90 seconds. Stays on you when you die. Recharges after 12 hours of play while worn.",
  "desc-belt-bells": "Bells do not notice you.",
  "desc-belt-anchors": "You walk along the bottom of water instead of swimming, and take no fall damage while underwater.",
  "desc-circlet-enoch": "Drifters sound quieter, but always make a soft sound so you can find them.",
@@ -81,5 +81,7 @@
  "reclamation-ready": "Your Necklace of Reclamation is charged again.",
  "reclamation-charged": "Charged",
  "reclamation-recharging": "Recharging: {0}h {1}m of play left",
- "reclamationpick-left": "Vanishes in {0} s"
+ "reclamationpick-left": "Vanishes in {0} s",
+ "item-hephaestushammer": "Hammer of Hephaestus Successor",
+ "desc-hephaestushammer": "Works like a steel hammer and never breaks. Metal you hammer with it on the anvil keeps its heat."
 }

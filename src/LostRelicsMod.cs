@@ -71,6 +71,7 @@ namespace LostRelics
             api.RegisterItemClass("LostRelicsScroll", typeof(ItemRelicScroll));
             api.RegisterItemClass("LostRelicsGliderFrame", typeof(ItemGliderFrame));
             api.RegisterItemClass("LostRelicsTempPick", typeof(ItemTempPickaxe));
+            api.RegisterItemClass("LostRelicsHephaestusHammer", typeof(ItemHephaestusHammer));
             api.RegisterBlockEntityClass("LostRelicsAncientChest", typeof(BlockEntityAncientChest));
             api.RegisterBlockEntityClass("LostRelicsEffigy", typeof(BlockEntityEffigy));
             api.RegisterBlockEntityClass("LostRelicsTablet", typeof(BlockEntityAncientTablet));
@@ -162,6 +163,8 @@ namespace LostRelics
             foreach (var slot in inv)
             {
                 if (slot.Itemstack == null) continue;
+                // The Necklace of Reclamation stays on you (user's decision).
+                if (slot.Itemstack.Collectible.Code.Domain == Domain && slot.Itemstack.Collectible.Code.Path == "necklace-reclamation") continue;
                 sapi.World.SpawnItemEntity(slot.Itemstack, pos);
                 slot.Itemstack = null;
             }

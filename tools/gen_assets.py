@@ -212,3 +212,11 @@ shape('item/circlet', {'metal': 'lostrelics:item/metal-silver', 'gem': 'lostreli
     box('crest', [6.5,0,1.5],[9.5,1.5,3], '#metal'), box('p1', [5.5,0,2],[6.5,1,3], '#metal'), box('p2', [9.5,0,2],[10.5,1,3], '#metal'),
     box('gem', [7,0.75,1.75],[9,2,2.75], '#gem'),
 ])
+
+# Hephaestus hammer head: glowing ember-bronze
+def ember(im):
+    for y in range(16):
+        for x in range(16):
+            r,g,b,a = im.getpixel((x,y))
+            if (x*7 + y*3) % 11 == 0: im.putpixel((x,y),(255,170,60,255))
+tex('item/metal-hephaestus', (175,85,40), 14, ember)

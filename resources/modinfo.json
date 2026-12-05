@@ -6,7 +6,7 @@
   "Gecko"
  ],
  "description": "Charcoal-black Ancient Chests hide in ruins, holding rings, necklaces, belts, scrolls, effigies, a glider frame and a magic carpet. Wear jewelry in the new Relics tab of the character screen.",
- "version": "1.1.0",
+ "version": "1.1.1",
  "side": "Universal",
  "requiredOnClient": true,
  "requiredOnServer": true,

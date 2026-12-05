@@ -22,7 +22,7 @@ namespace LostRelics
             "necklace-fortuna", "necklace-animalism", "necklace-procurement", "necklace-skulls",
             "gauntlet-fire", "belt-lifting", "belt-light",
             "necklace-respiration", "necklace-reclamation", "belt-bells", "belt-anchors",
-            "circlet-enoch", "circlet-awareness", "circlet-minerology",
+            "circlet-enoch", "circlet-awareness", "circlet-minerology", "hephaestushammer",
             "gliderframe", "magiccarpet",
             "scroll-everform", "scroll-avaloy", "scroll-valkoyev", "scroll-ascendance", "scroll-reconstruction",
             "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "ancienttablet"

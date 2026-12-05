@@ -103,6 +103,8 @@ namespace LostRelics
                 });
             }
 
+            Try("BlockEntityAnvil.OnUseOver", () => h.Patch(AccessTools.Method(typeof(BlockEntityAnvil), "OnUseOver", new[] { typeof(IPlayer), typeof(Vec3i), typeof(BlockSelection) }), prefix: M(nameof(AnvilUsePrefix))));
+
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
 
@@ -362,6 +364,15 @@ namespace LostRelics
             if (location?.Path == null || !location.Path.Contains("drifter")) return;
             var e = (LostRelicsMod.ClientInstance?.Api as ICoreClientAPI)?.World?.Player?.Entity;
             if (e != null && LostRelicsMod.Worn(e, "enoch")) volume *= 0.4f;
+        }
+    
+        // ---------------------------------------------------------------- Hammer of Hephaestus Successor
+
+        static readonly FieldInfo anvilWork = AccessTools.Field(typeof(BlockEntityAnvil), "workItemStack");
+
+        static void AnvilUsePrefix(BlockEntityAnvil __instance, IPlayer byPlayer)
+        {
+            try { Hephaestus.BeforeAnvilUse(__instance, byPlayer, anvilWork?.GetValue(__instance) as ItemStack); } catch { }
         }
     }
 }
