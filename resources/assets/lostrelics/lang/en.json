@@ -8,7 +8,7 @@
  "slot-gauntlet": "Gauntlet",
  "slot-belt": "Belt",
  "slot-liftbag": "Extra bag slot",
- "slot-liftbag-hint": "Holds a 5th backpack while the Belt of Lifting is worn.",
+ "slot-liftbag-hint": "While the Belt of Lifting is worn, a 5th bag slot appears next to your hotbar bag slots.",
  "wear-in": "Wear in the Relics tab: {0}",
  "item-ring-aqueri": "Aqueri Ring",
  "item-ring-riftwalker": "Riftwalker Ring",

@@ -58,6 +58,7 @@ namespace LostRelics
         // Client: own jewelry inventory.
         public InventoryJewelry ClientInv;
         string clientLiftSignature = "";
+        HudLiftBag liftBagHud;
 
         public static bool Worn(Entity e, string flag)
         {
@@ -260,6 +261,7 @@ namespace LostRelics
             ClientInv.FromTreeAttributes(plr.Entity.WatchedAttributes.GetTreeAttribute(JewelryAttr));
             plr.InventoryManager.OpenInventory(ClientInv);
             plr.Entity.WatchedAttributes.RegisterModifiedListener(JewelryAttr, OnClientJewelryAttr);
+            liftBagHud ??= new HudLiftBag(capi, this);
             clientLiftSignature = LiftSignature();
         }
 

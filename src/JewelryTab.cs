@@ -55,10 +55,8 @@ namespace LostRelics
             }
             y += 22 + slot + 14;
 
-            compo.AddStaticText(Lang.Get("lostrelics:slot-liftbag"), font, ElementBounds.Fixed(0, y, 380, 20));
-            y += 22;
-            compo.AddItemSlotGrid(inv, SendInvPacket, 1, new[] { InventoryJewelry.LiftBagSlot }, ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, y, 1, 1), "lrLiftbag");
-            compo.AddStaticText(Lang.Get("lostrelics:slot-liftbag-hint"), dim, ElementBounds.Fixed(slot + 10, y + 6, 300, 40));
+            // The extra bag slot now sits next to the hotbar bag slots (HudLiftBag) while the Belt of Lifting is worn.
+            compo.AddStaticText(Lang.Get("lostrelics:slot-liftbag-hint"), dim, ElementBounds.Fixed(0, y, 380, 40));
         }
     }
 }

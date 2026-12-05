@@ -82,7 +82,8 @@ namespace LostRelics
             if (Math.Abs(ForwardSpeed) < 0.0005) ForwardSpeed = 0;
 
             var pos = Pos;
-            var view = pos.GetViewVector().Mul((float)ForwardSpeed).ToVec3d();
+            // Same convention as vanilla boats: travel along the negative view vector.
+            var view = pos.GetViewVector().Mul((float)-ForwardSpeed).ToVec3d();
             pos.Motion.X = view.X;
             pos.Motion.Z = view.Z;
 
@@ -100,11 +101,40 @@ namespace LostRelics
             pos.Pitch = 0;
         }
 
+        /// <summary>Shift-click (left or right) an empty carpet to roll it up.</summary>
+        public override void OnInteract(EntityAgent byEntity, ItemSlot itemslot, Vec3d hitPosition, EnumInteractMode mode)
+        {
+            if (byEntity != null && (byEntity.Controls.ShiftKey || byEntity.Controls.Sneak) && Alive)
+            {
+                var seatable = GetBehavior<EntityBehaviorSeatable>();
+                if (seatable == null || !seatable.AnyMounted())
+                {
+                    if (World.Side == EnumAppSide.Server)
+                    {
+                        var item = World.GetItem(Code);
+                        if (item != null)
+                        {
+                            var stack = new ItemStack(item, 1);
+                            if (!byEntity.TryGiveItemStack(stack)) World.SpawnItemEntity(stack, Pos.XYZ);
+                        }
+                        World.PlaySoundAt(new AssetLocation("game:sounds/block/cloth"), this, null, true, 16, 1f);
+                        Die(EnumDespawnReason.PickedUp);
+                    }
+                    return;
+                }
+            }
+            base.OnInteract(byEntity, itemslot, hitPosition, mode);
+        }
+
         // No water splashes: a carpet flies.
         public override void OnAsyncParticleTick(float dt, IAsyncParticleManager manager) { }
 
         public override void OnGameTick(float dt)
         {
+            // Vanilla boats only pick a controller while swimming. The carpet never swims, so do it here:
+            // with a controller set, the rider's client simulates the flight and the server accepts it.
+            var c = ControllerControls();
+            if (World.Side == EnumAppSide.Server && c == null && Alive) updateBoatAngleAndMotion(dt);
             base.OnGameTick(dt);
             if (World.Side == EnumAppSide.Client && World.Rand.NextDouble() < 0.15)
             {
