@@ -120,7 +120,10 @@ namespace LostRelics
             serverInvs[player.PlayerUID] = inv;
             player.InventoryManager.OpenInventory(inv);
             UpdateFlags(player, inv);
-            ReloadBackpack(player);
+            // No player-data broadcast here: the client isn't spawned yet, and an inventory-less
+            // player data packet makes it build its HUD with no mouse inventory (crash on join).
+            // Vanilla sends the full player data packet (with inventories) right after this event.
+            ReloadBackpack(player, broadcast: false);
 
             var health = player.Entity.GetBehavior<EntityBehaviorHealth>();
             if (health != null)
@@ -208,12 +211,12 @@ namespace LostRelics
             else e.Stats.Remove("fallDamageFactor", "lostrelics-impact");
         }
 
-        static void ReloadBackpack(IPlayer player)
+        static void ReloadBackpack(IPlayer player, bool broadcast = true)
         {
             var bp = player.InventoryManager.GetOwnInventory(GlobalConstants.backpackInvClassName) as InventoryBase;
             if (bp == null || bp.Count == 0) return;
             bp.AfterBlocksLoaded(player.Entity.World);
-            if (player is IServerPlayer sp) sp.BroadcastPlayerData();
+            if (broadcast && player is IServerPlayer sp && sp.ConnectionState == EnumClientState.Playing) sp.BroadcastPlayerData(true);
         }
 
         float OnPlayerDamaged(EntityPlayer ent, float dmg, DamageSource src)
