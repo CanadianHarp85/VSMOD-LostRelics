@@ -1,0 +1,152 @@
+import json, os
+ROOT = '/home/user/LostRelics/resources/assets/lostrelics'
+def W(rel, obj):
+    p = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(obj, open(p, 'w'), indent=1)
+
+CREATIVE = {"general": ["*"], "almostmods": ["*"]}
+def T(x=0,y=0,z=0): return {"x":x,"y":y,"z":z}
+FLAT = {
+  "guiTransform": {"translation": T(), "rotation": T(145,-12,0), "origin": T(0.5,0.06,0.5), "scale": 2.6},
+  "groundTransform": {"translation": T(), "rotation": T(), "origin": T(0.5,0,0.5), "scale": 3},
+  "tpHandTransform": {"translation": T(-0.9,-0.1,-0.8), "rotation": T(0,-90,0), "origin": T(0.5,0.06,0.5), "scale": 0.6},
+  "fpHandTransform": {"translation": T(0,0.1,0), "rotation": T(30,-30,0), "origin": T(0.5,0.1,0.5), "scale": 2.2},
+}
+
+def jewelry(code, slot, types):
+    W(f'itemtypes/{code}.json', {
+      "code": code, "class": "LostRelicsJewelry", "maxstacksize": 1,
+      "variantgroups": [{"code": "type", "states": list(types.keys())}],
+      "attributes": {"jewelrySlot": slot},
+      "shape": {"base": f"lostrelics:item/{code}"},
+      "texturesByType": {f"*-{k}": v for k, v in types.items()},
+      "creativeinventory": CREATIVE,
+      "materialDensity": 2000, **FLAT})
+
+jewelry('ring', 'ring', {
+  "aqueri": {"metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-aqua"}},
+  "riftwalker": {"metal": {"base": "lostrelics:item/metal-dark"}, "gem": {"base": "lostrelics:item/gem-violet"}},
+  "impact": {"metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}}})
+jewelry('necklace', 'necklace', {
+  "fortuna": {"metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-green"}},
+  "animalism": {"metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-teal"}},
+  "procurement": {"metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-red"}},
+  "skulls": {"metal": {"base": "lostrelics:item/metal-bone"}, "gem": {"base": "lostrelics:item/gem-black"}}})
+jewelry('gauntlet', 'gauntlet', {
+  "fire": {"metal": {"base": "lostrelics:item/metal-dark"}, "gem": {"base": "lostrelics:item/gem-fire"}, "leather": {"base": "lostrelics:item/leather-dark"}}})
+jewelry('belt', 'belt', {
+  "lifting": {"leather": {"base": "lostrelics:item/leather"}, "metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}},
+  "light": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-white"}}})
+
+scrolls = ["everform", "avaloy", "valkoyev", "ascendance", "reconstruction"]
+W('itemtypes/scroll.json', {
+  "code": "scroll", "class": "LostRelicsScroll", "maxstacksize": 1,
+  "variantgroups": [{"code": "type", "states": scrolls}],
+  "shape": {"base": "lostrelics:item/scroll"},
+  "texturesByType": {f"*-{s}": {"seal": {"base": f"lostrelics:item/seal-{s}"}} for s in scrolls},
+  "creativeinventory": CREATIVE, "materialDensity": 400,
+  **FLAT})
+
+W('itemtypes/gliderframe.json', {
+  "code": "gliderframe", "class": "LostRelicsGliderFrame", "maxstacksize": 1,
+  "shape": {"base": "lostrelics:item/gliderframe"},
+  "creativeinventory": CREATIVE, "materialDensity": 500,
+  "heldTpIdleAnimation": "holdbothhandslarge",
+  "guiTransform": {"translation": T(), "rotation": T(145,-30,0), "origin": T(0.5,0.5,0.5), "scale": 0.85},
+  "groundTransform": {"translation": T(), "rotation": T(), "origin": T(0.5,0,0.5), "scale": 1.6},
+  "tpHandTransform": {"translation": T(-0.8,-0.2,-0.5), "rotation": T(90,0,0), "origin": T(0.5,0.5,0.5), "scale": 0.7},
+  "fpHandTransform": {"translation": T(0,0,0), "rotation": T(20,-20,0), "origin": T(0.5,0.5,0.5), "scale": 1.2}})
+
+W('itemtypes/magiccarpet.json', {
+  "code": "magiccarpet", "class": "ItemBoat", "maxstacksize": 1,
+  "shape": {"base": "lostrelics:item/magiccarpet"},
+  "creativeinventory": CREATIVE, "materialDensity": 300, "liquidSelectable": 1,
+  "heldTpIdleAnimation": "holdunderarm", **FLAT})
+
+# ---------------------------------------------------------------- blocks
+W('blocktypes/ancientchest.json', {
+  "code": "ancientchest", "class": "BlockGenericTypedContainer", "entityclass": "LostRelicsAncientChest",
+  "attributes": {
+    "inventoryClassName": "chest", "defaultType": "ancient", "types": ["ancient"],
+    "collisionSelectionBoxes": {"ancient": [{"x1": 0.125, "y1": 0, "z1": 0.1875, "x2": 0.875, "y2": 0.4875, "z2": 0.75}]},
+    "rotatatableInterval": {"ancient": "22.5deg"},
+    "drop": {"ancient": True}, "quantitySlots": {"ancient": 4},
+    "dialogTitleLangCode": {"ancient": "lostrelics:ancientchest-title"},
+    "storageType": {"ancient": 72}, "retrieveOnly": {"ancient": False},
+    "shape": {"ancient": "game:block/wood/chest/owl"},
+    "openSound": {"path": "game:block/chestopen", "pitch": {"avg": 0.8, "var": 0.1}},
+    "closeSound": {"path": "game:block/chestclose", "pitch": {"avg": 0.8, "var": 0.1}},
+    "variantByGroup": "side", "variantByGroupInventory": None},
+  "behaviors": [{"name": "Lockable"}, {"name": "Container"}],
+  "entityBehaviors": [{"name": "Animatable"}],
+  "variantgroups": [{"code": "side", "loadFromProperties": "abstract/horizontalorientation"}],
+  "creativeinventory": {},
+  "creativeinventoryStacksByType": {"*-east": [{"tabs": ["general", "almostmods"], "stacks": [{"type": "block", "code": "ancientchest-east", "attributes": {"type": "ancient"}}]}]},
+  "heldTpIdleAnimation": "holdunderarm",
+  "shapeInventory": {"base": "game:block/wood/chest/owl", "rotateY": 270},
+  "shapeByType": {
+    "*-north": {"base": "game:block/wood/chest/owl", "rotateY": 0}, "*-east": {"base": "game:block/wood/chest/owl", "rotateY": 270},
+    "*-west": {"base": "game:block/wood/chest/owl", "rotateY": 90}, "*-south": {"base": "game:block/wood/chest/owl", "rotateY": 180}},
+  "textures": {
+    "ancient-top": {"base": "lostrelics:block/ancientchest/top"}, "ancient-sides2": {"base": "lostrelics:block/ancientchest/sides2"},
+    "ancient-sides1": {"base": "lostrelics:block/ancientchest/sides1"}, "ancient-inside": {"base": "lostrelics:block/ancientchest/inside"},
+    "top": {"base": "lostrelics:block/ancientchest/top"}, "sides2": {"base": "lostrelics:block/ancientchest/sides2"},
+    "sides1": {"base": "lostrelics:block/ancientchest/sides1"}, "inside": {"base": "lostrelics:block/ancientchest/inside"}},
+  "blockmaterial": "Wood", "replaceable": 900, "resistance": 3, "lightAbsorption": 0,
+  "sideAo": {"all": False}, "sidesolid": {"all": False}, "sideopaque": {"all": False},
+  "collisionbox": {"x1": 0.125, "y1": 0, "z1": 0.1875, "x2": 0.875, "y2": 0.4875, "z2": 0.75},
+  "selectionbox": {"x1": 0.125, "y1": 0, "z1": 0.1875, "x2": 0.875, "y2": 0.4875, "z2": 0.75},
+  "sounds": {"place": "game:block/planks", "hit": "game:block/planks", "break": "game:block/planks", "walk": "game:walk/wood"},
+  "materialDensity": 600,
+  "tpHandTransform": {"translation": T(-0.9,-0.5,-0.3), "rotation": T(0,90,-102), "scale": 0.56},
+  "guiTransform": {"origin": T(0.5,0.25,0.5), "scale": 1.6}})
+
+W('blocktypes/effigy.json', {
+  "code": "effigy", "class": "Block", "entityClass": "LostRelicsEffigy",
+  "variantgroups": [{"code": "type", "states": ["drifter", "valkoyev", "seraph"]}],
+  "shapeByType": {"*-drifter": {"base": "lostrelics:block/effigy-drifter"}, "*-valkoyev": {"base": "lostrelics:block/effigy-valkoyev"}, "*-seraph": {"base": "lostrelics:block/effigy-seraph"}},
+  "lightHsvByType": {"*-seraph": [42, 2, 8]},
+  "creativeinventory": CREATIVE,
+  "blockmaterial": "Stone", "resistance": 3, "lightAbsorption": 0, "replaceable": 100,
+  "sidesolid": {"all": False}, "sideopaque": {"all": False}, "sideAo": {"all": False}, "emitSideAo": {"all": False},
+  "collisionbox": {"x1": 0.1875, "y1": 0, "z1": 0.1875, "x2": 0.8125, "y2": 0.875, "z2": 0.8125},
+  "selectionbox": {"x1": 0.1875, "y1": 0, "z1": 0.1875, "x2": 0.8125, "y2": 0.875, "z2": 0.8125},
+  "sounds": {"place": "game:block/rock-hit-pickaxe", "hit": "game:block/rock-hit-pickaxe", "break": "game:block/rock-break-pickaxe", "walk": "game:walk/stone"},
+  "materialDensity": 2400, "heldTpIdleAnimation": "holdunderarm",
+  "guiTransform": {"origin": T(0.5,0.45,0.5), "scale": 1.3},
+  "tpHandTransform": {"translation": T(-1.1,-0.6,-0.6), "rotation": T(0,0,-80), "scale": 0.6}})
+
+W('blocktypes/ancienttablet.json', {
+  "code": "ancienttablet", "class": "Block", "entityClass": "LostRelicsTablet",
+  "shape": {"base": "game:block/basic/cube"},
+  "textures": {"all": {"base": "lostrelics:block/tablet-side"}, "up": {"base": "lostrelics:block/tablet-top"}, "down": {"base": "lostrelics:block/stone-ancient"}},
+  "lightHsv": [33, 4, 3],
+  "creativeinventory": CREATIVE,
+  "blockmaterial": "Stone", "resistance": 4,
+  "sounds": {"place": "game:block/rock-hit-pickaxe", "hit": "game:block/rock-hit-pickaxe", "break": "game:block/rock-break-pickaxe", "walk": "game:walk/stone"},
+  "materialDensity": 2600})
+
+# ---------------------------------------------------------------- carpet entity
+W('entities/magiccarpet.json', {
+  "code": "magiccarpet", "class": "LostRelicsMagicCarpet",
+  "tags": ["inanimate", "vehicle"], "weight": 40,
+  "attributes": {
+    "shouldSwivelFromMotion": False, "speedMultiplier": 1, "swimmingOffsetY": 0,
+    "requiresPaddlingTool": False, "rightClickPickup": True,
+    "mountAnimations": {"idle": "sitflooridle", "ready": "sitflooridle", "forwards": "sitflooridle", "backwards": "sitflooridle"}},
+  "hitboxSize": {"x": 1.25, "y": 0.2, "z": 1.25},
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [{"x1": -0.6, "y1": 0, "z1": -0.45, "x2": 0.6, "y2": 0.1, "z2": 0.45}],
+      "groundDragFactor": 1, "airDragFallingFactor": 0.5, "gravityFactor": 0.0},
+    "creaturecarrier": {"seats": [{"apName": "SeatAP", "controllable": True, "bodyYawLimit": None, "eyeHeight": 1.1, "animation": "sitflooridle"}]},
+    "selectionboxes": {"selectionBoxes": ["SeatAP"]}},
+  "client": {
+    "size": 1, "renderer": "Shape",
+    "shape": {"base": "lostrelics:entity/magiccarpet"},
+    "behaviors": [{"code": "passivephysicsmultibox"}, {"code": "interpolateposition"}, {"code": "selectionboxes"}, {"code": "creaturecarrier"}]},
+  "server": {
+    "behaviors": [{"code": "passivephysicsmultibox"}, {"code": "selectionboxes"}, {"code": "creaturecarrier"}]},
+  "sounds": {}})
+
+print('json ok')

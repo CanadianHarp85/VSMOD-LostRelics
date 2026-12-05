@@ -1,0 +1,206 @@
+{
+ "code": "ancientchest",
+ "class": "BlockGenericTypedContainer",
+ "entityclass": "LostRelicsAncientChest",
+ "attributes": {
+  "inventoryClassName": "chest",
+  "defaultType": "ancient",
+  "types": [
+   "ancient"
+  ],
+  "collisionSelectionBoxes": {
+   "ancient": [
+    {
+     "x1": 0.125,
+     "y1": 0,
+     "z1": 0.1875,
+     "x2": 0.875,
+     "y2": 0.4875,
+     "z2": 0.75
+    }
+   ]
+  },
+  "rotatatableInterval": {
+   "ancient": "22.5deg"
+  },
+  "drop": {
+   "ancient": true
+  },
+  "quantitySlots": {
+   "ancient": 4
+  },
+  "dialogTitleLangCode": {
+   "ancient": "lostrelics:ancientchest-title"
+  },
+  "storageType": {
+   "ancient": 72
+  },
+  "retrieveOnly": {
+   "ancient": false
+  },
+  "shape": {
+   "ancient": "game:block/wood/chest/owl"
+  },
+  "openSound": {
+   "path": "game:block/chestopen",
+   "pitch": {
+    "avg": 0.8,
+    "var": 0.1
+   }
+  },
+  "closeSound": {
+   "path": "game:block/chestclose",
+   "pitch": {
+    "avg": 0.8,
+    "var": 0.1
+   }
+  },
+  "variantByGroup": "side",
+  "variantByGroupInventory": null
+ },
+ "behaviors": [
+  {
+   "name": "Lockable"
+  },
+  {
+   "name": "Container"
+  }
+ ],
+ "entityBehaviors": [
+  {
+   "name": "Animatable"
+  }
+ ],
+ "variantgroups": [
+  {
+   "code": "side",
+   "loadFromProperties": "abstract/horizontalorientation"
+  }
+ ],
+ "creativeinventory": {},
+ "creativeinventoryStacksByType": {
+  "*-east": [
+   {
+    "tabs": [
+     "general",
+     "almostmods"
+    ],
+    "stacks": [
+     {
+      "type": "block",
+      "code": "ancientchest-east",
+      "attributes": {
+       "type": "ancient"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "heldTpIdleAnimation": "holdunderarm",
+ "shapeInventory": {
+  "base": "game:block/wood/chest/owl",
+  "rotateY": 270
+ },
+ "shapeByType": {
+  "*-north": {
+   "base": "game:block/wood/chest/owl",
+   "rotateY": 0
+  },
+  "*-east": {
+   "base": "game:block/wood/chest/owl",
+   "rotateY": 270
+  },
+  "*-west": {
+   "base": "game:block/wood/chest/owl",
+   "rotateY": 90
+  },
+  "*-south": {
+   "base": "game:block/wood/chest/owl",
+   "rotateY": 180
+  }
+ },
+ "textures": {
+  "ancient-top": {
+   "base": "lostrelics:block/ancientchest/top"
+  },
+  "ancient-sides2": {
+   "base": "lostrelics:block/ancientchest/sides2"
+  },
+  "ancient-sides1": {
+   "base": "lostrelics:block/ancientchest/sides1"
+  },
+  "ancient-inside": {
+   "base": "lostrelics:block/ancientchest/inside"
+  },
+  "top": {
+   "base": "lostrelics:block/ancientchest/top"
+  },
+  "sides2": {
+   "base": "lostrelics:block/ancientchest/sides2"
+  },
+  "sides1": {
+   "base": "lostrelics:block/ancientchest/sides1"
+  },
+  "inside": {
+   "base": "lostrelics:block/ancientchest/inside"
+  }
+ },
+ "blockmaterial": "Wood",
+ "replaceable": 900,
+ "resistance": 3,
+ "lightAbsorption": 0,
+ "sideAo": {
+  "all": false
+ },
+ "sidesolid": {
+  "all": false
+ },
+ "sideopaque": {
+  "all": false
+ },
+ "collisionbox": {
+  "x1": 0.125,
+  "y1": 0,
+  "z1": 0.1875,
+  "x2": 0.875,
+  "y2": 0.4875,
+  "z2": 0.75
+ },
+ "selectionbox": {
+  "x1": 0.125,
+  "y1": 0,
+  "z1": 0.1875,
+  "x2": 0.875,
+  "y2": 0.4875,
+  "z2": 0.75
+ },
+ "sounds": {
+  "place": "game:block/planks",
+  "hit": "game:block/planks",
+  "break": "game:block/planks",
+  "walk": "game:walk/wood"
+ },
+ "materialDensity": 600,
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.9,
+   "y": -0.5,
+   "z": -0.3
+  },
+  "rotation": {
+   "x": 0,
+   "y": 90,
+   "z": -102
+  },
+  "scale": 0.56
+ },
+ "guiTransform": {
+  "origin": {
+   "x": 0.5,
+   "y": 0.25,
+   "z": 0.5
+  },
+  "scale": 1.6
+ }
+}

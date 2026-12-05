@@ -1,0 +1,41 @@
+{
+ "code": "ancienttablet",
+ "class": "Block",
+ "entityClass": "LostRelicsTablet",
+ "shape": {
+  "base": "game:block/basic/cube"
+ },
+ "textures": {
+  "all": {
+   "base": "lostrelics:block/tablet-side"
+  },
+  "up": {
+   "base": "lostrelics:block/tablet-top"
+  },
+  "down": {
+   "base": "lostrelics:block/stone-ancient"
+  }
+ },
+ "lightHsv": [
+  33,
+  4,
+  3
+ ],
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "almostmods": [
+   "*"
+  ]
+ },
+ "blockmaterial": "Stone",
+ "resistance": 4,
+ "sounds": {
+  "place": "game:block/rock-hit-pickaxe",
+  "hit": "game:block/rock-hit-pickaxe",
+  "break": "game:block/rock-break-pickaxe",
+  "walk": "game:walk/stone"
+ },
+ "materialDensity": 2600
+}

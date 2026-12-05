@@ -1,0 +1,95 @@
+{
+ "code": "magiccarpet",
+ "class": "LostRelicsMagicCarpet",
+ "tags": [
+  "inanimate",
+  "vehicle"
+ ],
+ "weight": 40,
+ "attributes": {
+  "shouldSwivelFromMotion": false,
+  "speedMultiplier": 1,
+  "swimmingOffsetY": 0,
+  "requiresPaddlingTool": false,
+  "rightClickPickup": true,
+  "mountAnimations": {
+   "idle": "sitflooridle",
+   "ready": "sitflooridle",
+   "forwards": "sitflooridle",
+   "backwards": "sitflooridle"
+  }
+ },
+ "hitboxSize": {
+  "x": 1.25,
+  "y": 0.2,
+  "z": 1.25
+ },
+ "behaviorConfigs": {
+  "passivephysicsmultibox": {
+   "collisionBoxes": [
+    {
+     "x1": -0.6,
+     "y1": 0,
+     "z1": -0.45,
+     "x2": 0.6,
+     "y2": 0.1,
+     "z2": 0.45
+    }
+   ],
+   "groundDragFactor": 1,
+   "airDragFallingFactor": 0.5,
+   "gravityFactor": 0.0
+  },
+  "creaturecarrier": {
+   "seats": [
+    {
+     "apName": "SeatAP",
+     "controllable": true,
+     "bodyYawLimit": null,
+     "eyeHeight": 1.1,
+     "animation": "sitflooridle"
+    }
+   ]
+  },
+  "selectionboxes": {
+   "selectionBoxes": [
+    "SeatAP"
+   ]
+  }
+ },
+ "client": {
+  "size": 1,
+  "renderer": "Shape",
+  "shape": {
+   "base": "lostrelics:entity/magiccarpet"
+  },
+  "behaviors": [
+   {
+    "code": "passivephysicsmultibox"
+   },
+   {
+    "code": "interpolateposition"
+   },
+   {
+    "code": "selectionboxes"
+   },
+   {
+    "code": "creaturecarrier"
+   }
+  ]
+ },
+ "server": {
+  "behaviors": [
+   {
+    "code": "passivephysicsmultibox"
+   },
+   {
+    "code": "selectionboxes"
+   },
+   {
+    "code": "creaturecarrier"
+   }
+  ]
+ },
+ "sounds": {}
+}

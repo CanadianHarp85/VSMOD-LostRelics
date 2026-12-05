@@ -1,0 +1,217 @@
+{
+ "textureWidth": 16,
+ "textureHeight": 16,
+ "textures": {
+  "carpet": "lostrelics:item/carpet",
+  "tassel": "lostrelics:item/tassel"
+ },
+ "elements": [
+  {
+   "name": "roll",
+   "from": [
+    2,
+    0,
+    6
+   ],
+   "to": [
+    14,
+    4,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#carpet",
+     "uv": [
+      0,
+      0,
+      12,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#carpet",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#carpet",
+     "uv": [
+      0,
+      0,
+      12,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#carpet",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#carpet",
+     "uv": [
+      0,
+      0,
+      12,
+      4
+     ]
+    },
+    "down": {
+     "texture": "#carpet",
+     "uv": [
+      0,
+      0,
+      12,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "tie1",
+   "from": [
+    4,
+    -0.2,
+    5.8
+   ],
+   "to": [
+    5,
+    4.2,
+    10.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.4
+     ]
+    },
+    "east": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      4.3999999999999995,
+      4.4
+     ]
+    },
+    "south": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.4
+     ]
+    },
+    "west": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      4.3999999999999995,
+      4.4
+     ]
+    },
+    "up": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.3999999999999995
+     ]
+    },
+    "down": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.3999999999999995
+     ]
+    }
+   }
+  },
+  {
+   "name": "tie2",
+   "from": [
+    11,
+    -0.2,
+    5.8
+   ],
+   "to": [
+    12,
+    4.2,
+    10.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.4
+     ]
+    },
+    "east": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      4.3999999999999995,
+      4.4
+     ]
+    },
+    "south": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.4
+     ]
+    },
+    "west": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      4.3999999999999995,
+      4.4
+     ]
+    },
+    "up": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.3999999999999995
+     ]
+    },
+    "down": {
+     "texture": "#tassel",
+     "uv": [
+      0,
+      0,
+      1,
+      4.3999999999999995
+     ]
+    }
+   }
+  }
+ ]
+}
