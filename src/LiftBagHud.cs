@@ -28,27 +28,38 @@ namespace LostRelics
             bool want = e != null && mod.ClientInv != null && (LostRelicsMod.Worn(e, "lifting") || LostRelicsMod.Worn(e, "carrying"));
             if (want == shown) return;
             shown = want;
-            if (want) { Compose(); TryOpen(); }
+            if (want)
+            {
+                try { Compose(); TryOpen(); }
+                catch (System.Exception ex)
+                {
+                    // Never take the game down over this little HUD; the bag slot still works through the backpack.
+                    capi.Logger.Error("[lostrelics] Could not show the extra bag slot: {0}", ex.Message);
+                }
+            }
             else TryClose();
         }
 
         void Compose()
         {
-            // Vanilla hotbar: 850 wide, centred at the bottom, offset 5 up; bag slots end 10 from its right edge.
+            // Sits just right of the vanilla hotbar (850 wide, centred at the bottom, 5 up).
+            // The alignment offset goes on the dialog itself; child bounds stay at 0,0 so the
+            // background blur region stays inside the surface.
+            double pad = GuiStyle.ElementToDialogPadding;
             double slot = GuiElementPassiveItemSlot.unscaledSlotSize + GuiElementItemSlotGridBase.unscaledSlotPadding;
-            double width = slot + 20;
-            var dialogBounds = new ElementBounds
-            {
-                Alignment = EnumDialogArea.CenterBottom,
-                BothSizing = ElementSizing.Fixed,
-                fixedWidth = width,
-                fixedHeight = 80
-            }.WithFixedAlignmentOffset(850 / 2.0 + width / 2.0 + 4, 5);
-            var slotBounds = ElementStdBounds.SlotGrid(EnumDialogArea.LeftFixed, 10, 10, 1, 1);
+            double width = slot + 2 * pad;
 
-            SingleComposer = capi.Gui.CreateCompo("lostrelics-liftbag", dialogBounds.FlatCopy().FixedGrow(0, 20))
-                .BeginChildElements(dialogBounds)
-                .AddShadedDialogBG(ElementBounds.Fill, false)
+            var slotBounds = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 0, 1, 1);
+            var bgBounds = ElementBounds.Fill.WithFixedPadding(pad);
+            bgBounds.BothSizing = ElementSizing.FitToChildren;
+            bgBounds.WithChildren(slotBounds);
+            var dialogBounds = ElementStdBounds.AutosizedMainDialog
+                .WithAlignment(EnumDialogArea.CenterBottom)
+                .WithFixedAlignmentOffset(850 / 2.0 + width / 2.0 + 4, 0);
+
+            SingleComposer = capi.Gui.CreateCompo("lostrelics-liftbag", dialogBounds)
+                .AddShadedDialogBG(bgBounds, false)
+                .BeginChildElements(bgBounds)
                 .AddItemSlotGrid(mod.ClientInv, p => capi.Network.SendPacketClient(p), 1, new[] { InventoryJewelry.LiftBagSlot }, slotBounds, "liftbag")
                 .EndChildElements()
                 .Compose();
