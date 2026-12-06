@@ -13,8 +13,8 @@ namespace LostRelics
 {
     /// <summary>
     /// Thunderlord Ritual (needs Stand Resolute, Temporal Field and Stability Spikes).
-    /// Altar: Temporal Field Block with Enlightened Glass on all 4 sides and an Empowered Instability Spike on top.
-    /// Use the Thunderlord Tome on the spike to charge it (tome used up, spike glows red). Then kill 2 Valkoyev
+    /// Altar: Temporal Field Block with Enlightened Glass on all 4 sides and an Instability Beacon on top.
+    /// Use the Thunderlord Tome on the beacon to charge it (tome used up, spike glows red). Then kill 2 Valkoyev
     /// within 6 blocks of it: the first kill drops the killer's temporal stability to 0, the second calls a Thunderlord Echo.
     /// </summary>
     public static class ThunderlordRitual
@@ -33,11 +33,11 @@ namespace LostRelics
             return ml != null && ml.IsModEnabled("standresolute") && ml.IsModEnabled("temporalfield") && ml.IsModEnabled("stabilityspikes");
         }
 
-        public static bool IsEmpoweredInstabilitySpike(Block b) => b?.Code != null && b.Code.Domain == "stabilityspikes" && b.Code.Path == "instabilityspike-empowered";
+        public static bool IsInstabilityBeacon(Block b) => b?.Code != null && b.Code.Domain == "stabilityspikes" && b.Code.Path == "unstablebeacon";
 
         public static bool IsAltar(IBlockAccessor ba, BlockPos spike)
         {
-            if (!IsEmpoweredInstabilitySpike(ba.GetBlock(spike))) return false;
+            if (!IsInstabilityBeacon(ba.GetBlock(spike))) return false;
             var core = spike.DownCopy();
             var cb = ba.GetBlock(core);
             if (cb?.Code == null || cb.Code.Domain != "temporalfield" || !cb.Code.Path.StartsWith("metalblock")) return false;
@@ -84,7 +84,7 @@ namespace LostRelics
         public static bool TryCharge(IServerPlayer player, BlockPos pos)
         {
             var ba = sapi.World.BlockAccessor;
-            if (!IsEmpoweredInstabilitySpike(ba.GetBlock(pos))) return false;
+            if (!IsInstabilityBeacon(ba.GetBlock(pos))) return false;
             if (!IsAltar(ba, pos))
             {
                 player?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode, "lostrelics:ritual-badaltar"), EnumChatType.Notification);
@@ -105,7 +105,7 @@ namespace LostRelics
 
         static readonly int RitualRed = ColorUtil.ToRgba(255, 230, 30, 20);
 
-        // The charged spike glows red.
+        // The charged beacon glows red.
         static void OnGlowTick(float dt)
         {
             if (charged.Count == 0) return;
@@ -114,7 +114,7 @@ namespace LostRelics
             foreach (var pos in charged.Keys)
             {
                 if (!ba.IsValidPos(pos) || ba.GetChunkAtBlockPos(pos) == null) continue;
-                if (!IsEmpoweredInstabilitySpike(ba.GetBlock(pos))) { gone.Add(pos); continue; }
+                if (!IsInstabilityBeacon(ba.GetBlock(pos))) { gone.Add(pos); continue; }
                 var c = pos.ToVec3d().Add(0.5, 0.6, 0.5);
                 var props = new SimpleParticleProperties(3, 5, RitualRed, c.AddCopy(-0.3, 0, -0.3), c.AddCopy(0.3, 0.6, 0.3),
                     new Vec3f(-0.05f, 0.05f, -0.05f), new Vec3f(0.05f, 0.2f, 0.05f), 1.2f, -0.01f, 0.4f, 0.8f, EnumParticleModel.Quad);
@@ -135,6 +135,7 @@ namespace LostRelics
             double best = KillRange * KillRange;
             foreach (var p in charged.Keys)
             {
+                if (entity.Pos.Dimension != p.dimension) continue;
                 double d = entity.Pos.SquareDistanceTo(p.X + 0.5, p.Y + 0.5, p.Z + 0.5);
                 if (d <= best) { best = d; spike = p; }
             }
