@@ -3,10 +3,10 @@
  "modid": "lostrelics",
  "name": "Lost Relics",
  "authors": [
-  "Gecko"
+  "SniperGecko"
  ],
  "description": "Charcoal-black Ancient Chests hide in ruins, holding rings, necklaces, belts, scrolls, effigies, a glider frame and a magic carpet. Wear jewelry in the new Relics tab of the character screen.",
- "version": "1.2.2",
+ "version": "1.2.3",
  "side": "Universal",
  "requiredOnClient": true,
  "requiredOnServer": true,

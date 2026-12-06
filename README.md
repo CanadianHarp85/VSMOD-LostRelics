@@ -16,11 +16,11 @@ and relics are found nowhere else:
 
 Jewelry is worn in the new "Relics" tab of the character dialog. All items are in the shared "AlmostMods" creative tab.
 
-Idea and design by Gecko (CanadianHarp85). Built with Claude (Anthropic).
+Idea and design by SniperGecko. Built with Claude (Anthropic).
 
 ## License
 See [LICENSE](LICENSE): anyone may make a new version for a newer Vintage Story without asking, as long as they
-credit Gecko (CanadianHarp85) for the idea and publicly state the mod was built in whole or in part by Claude and/or ChatGPT.
+credit SniperGecko for the idea and publicly state the mod was built in whole or in part by Claude and/or ChatGPT.
 
 ## Build
 - `tools/gen_assets.py` and `tools/gen_json.py` generate textures, shapes and JSON into `resources/`.
