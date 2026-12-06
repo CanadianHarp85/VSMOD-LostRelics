@@ -67,6 +67,15 @@ namespace LostRelics
             }
             y += 22 + slot + 14;
 
+            // Extra slots from the Cape of Carrying: belt, gauntlet, circlet, necklace, ring
+            compo.AddStaticText(Lang.Get("lostrelics:slot-carrying"), font, ElementBounds.Fixed(0, y, 5 * (slot + 22), 20));
+            for (int i = 0; i < 5; i++)
+            {
+                double x = i * (slot + 22);
+                compo.AddItemSlotGrid(inv, SendInvPacket, 1, new[] { 14 + i }, ElementStdBounds.SlotGrid(EnumDialogArea.None, x, y + 22, 1, 1), "lrcarry" + i);
+            }
+            y += 22 + slot + 14;
+
             // The extra bag slot now sits next to the hotbar bag slots (HudLiftBag) while the Belt of Lifting is worn.
             compo.AddStaticText(Lang.Get("lostrelics:slot-liftbag-hint"), dim, ElementBounds.Fixed(0, y, 380, 40));
         }

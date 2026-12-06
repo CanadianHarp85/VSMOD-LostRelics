@@ -8,7 +8,7 @@
  "slot-gauntlet": "Gauntlet",
  "slot-belt": "Belt",
  "slot-liftbag": "Extra bag slot",
- "slot-liftbag-hint": "While the Belt of Lifting is worn, a 5th bag slot appears next to your hotbar bag slots.",
+ "slot-liftbag-hint": "While the Belt of Lifting or Cape of Carrying is worn, a 5th bag slot appears next to your hotbar bag slots.",
  "wear-in": "Wear in the Relics tab: {0}",
  "item-ring-aqueri": "Aqueri Ring",
  "item-ring-riftwalker": "Riftwalker Ring",
@@ -100,5 +100,10 @@
  "desc-cloak-whimsy": "Spin around to slowly lift off the ground. You never take fall damage, and you fall slowly after dropping 20 blocks.",
  "desc-cloak-dashing": "Double-tap forward to dash 6 blocks. Hits you land during a dash do double damage.",
  "desc-book-bounding": "Right-click to bound 12 blocks up and 16 blocks forward, then bounce 3 blocks on landing with no fall damage. 2 second cooldown. Tiring, like sprinting.",
- "desc-book-warding": "Hold right-click to ward: everything in front of you (4 blocks, centred 2 ahead) is pushed back and projectiles turn away, like a Temporal Field idol. You can't run or jump while warding."
+ "desc-book-warding": "Hold right-click to ward: everything in front of you (4 blocks, centred 2 ahead) is pushed back and projectiles turn away, like a Temporal Field idol. You can't run or jump while warding.",
+ "slot-carrying": "Cape of Carrying",
+ "item-cloak-carrying": "Cape of Carrying",
+ "item-cloak-sailing": "Cape of Sailing",
+ "desc-cloak-carrying": "Adds an extra belt, gauntlet, circlet, necklace and ring slot, plus a 5th bag slot. Can't be worn with the Belt of Many Things, Circlet of Many Thoughts or Belt of Lifting.",
+ "desc-cloak-sailing": "While sprinting, you run across water half a block above it."
 }

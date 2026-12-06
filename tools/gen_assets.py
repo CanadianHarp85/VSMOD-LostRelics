@@ -234,6 +234,8 @@ def cloth(base, seed, stripe=None):
 tex('item/cloth-valkoyev', (230,232,236), 8, cloth(0,1,(200,170,60)))
 tex('item/cloth-whimsy', (120,190,200), 10, cloth(0,2,(240,200,230)))
 tex('item/cloth-dashing', (150,30,35), 10, cloth(0,3,(220,180,60)))
+tex('item/cloth-carrying', (95,70,45), 10, cloth(0,4,(215,170,60)))
+tex('item/cloth-sailing', (235,235,225), 8, cloth(0,5,(40,90,170)))
 tex('item/cover-bounding', (110,50,140), 10)
 tex('item/cover-warding', (40,110,170), 10)
 for n, c in {'skyblue':(110,200,240),'rainbow':(230,120,200)}.items():

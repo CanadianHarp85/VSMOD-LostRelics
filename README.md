@@ -8,7 +8,7 @@ and relics are found nowhere else:
 - **Circlets:** Enoch, Awareness, Minerology, Many Thoughts
 - **Gauntlet of Fire**
 - **Belts:** Lifting, Light, Bells, Anchors, Many Things
-- **Cloaks:** Valkoyev, Whimsy, Dashing (new cloak slot)
+- **Cloaks:** Valkoyev, Whimsy, Dashing, Carrying, Sailing (new cloak slot)
 - **Books:** Bounding, Warding
 - **Scrolls:** Everform, Avaloy, Valkoyev, Ascendance, Reconstruction
 - **Effigies:** Drifter, Valkoyev, Seraph

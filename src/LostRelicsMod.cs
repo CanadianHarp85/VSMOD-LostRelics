@@ -43,6 +43,8 @@ namespace LostRelics
             { "cloak-valkoyev", "valkoyevcloak" },
             { "cloak-whimsy", "whimsy" },
             { "cloak-dashing", "dashing" },
+            { "cloak-carrying", "carrying" },
+            { "cloak-sailing", "sailing" },
         };
 
         static readonly string[] FortunaStats = { "animalLootDropRate", "forageDropRate", "oreDropRate", "wildCropDropRate", "vesselContentsDropRate" };
@@ -296,7 +298,7 @@ namespace LostRelics
         {
             if (ClientInv == null) return "";
             var bag = ClientInv[InventoryJewelry.LiftBagSlot].Itemstack;
-            return ClientInv.Wears("belt-lifting") + "|" + (bag?.Collectible.Code.ToString() ?? "-");
+            return ClientInv.HasExtraBag + "|" + (bag?.Collectible.Code.ToString() ?? "-");
         }
     }
 }

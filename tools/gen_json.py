@@ -45,7 +45,9 @@ jewelry('belt', 'belt', {
 jewelry('cloak', 'cloak', {
   "valkoyev": {"cloth": {"base": "lostrelics:item/cloth-valkoyev"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-white"}},
   "whimsy": {"cloth": {"base": "lostrelics:item/cloth-whimsy"}, "metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-rainbow"}},
-  "dashing": {"cloth": {"base": "lostrelics:item/cloth-dashing"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-red"}}})
+  "dashing": {"cloth": {"base": "lostrelics:item/cloth-dashing"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-red"}},
+  "carrying": {"cloth": {"base": "lostrelics:item/cloth-carrying"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-rainbow"}},
+  "sailing": {"cloth": {"base": "lostrelics:item/cloth-sailing"}, "metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-aqua"}}})
 books = {"bounding": {"cover": {"base": "lostrelics:item/cover-bounding"}, "gem": {"base": "lostrelics:item/gem-violet"}},
          "warding": {"cover": {"base": "lostrelics:item/cover-warding"}, "gem": {"base": "lostrelics:item/gem-skyblue"}}}
 W('itemtypes/book.json', {

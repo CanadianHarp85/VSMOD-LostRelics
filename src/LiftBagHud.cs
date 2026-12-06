@@ -25,7 +25,7 @@ namespace LostRelics
         void Refresh()
         {
             var e = capi.World.Player?.Entity;
-            bool want = e != null && mod.ClientInv != null && LostRelicsMod.Worn(e, "lifting");
+            bool want = e != null && mod.ClientInv != null && (LostRelicsMod.Worn(e, "lifting") || LostRelicsMod.Worn(e, "carrying"));
             if (want == shown) return;
             shown = want;
             if (want) { Compose(); TryOpen(); }

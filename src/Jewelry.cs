@@ -25,10 +25,11 @@ namespace LostRelics
             if (stack == null) return false;
             if (SlotType == "liftbag")
             {
-                return Jewelry != null && Jewelry.Wears("belt-lifting")
+                return Jewelry != null && Jewelry.HasExtraBag
                     && stack.Collectible.GetCollectibleInterface<IHeldBag>() != null;
             }
             if (Enabler != null && (Jewelry == null || !Jewelry.WearsBase(Enabler))) return false;
+            if (Jewelry != null && !Jewelry.CompatibleWith(stack, this)) return false;
             return stack.Collectible.Attributes?["jewelrySlot"].AsString() == SlotType;
         }
 
@@ -50,7 +51,8 @@ namespace LostRelics
                 if (bag != null && !bag.IsEmpty(Itemstack)) return false;
             }
             // The Belt of Lifting can't come off while its extra bag holds anything.
-            if (SlotType == "belt" && Itemstack.Collectible.Code.Path == "belt-lifting" && Jewelry != null)
+            string ipath = Itemstack.Collectible.Code.Path;
+            if ((ipath == "belt-lifting" || ipath == "cloak-carrying") && Itemstack.Collectible.Code.Domain == LostRelicsMod.Domain && Jewelry != null)
             {
                 var liftSlot = Jewelry[InventoryJewelry.LiftBagSlot];
                 var bagStack = liftSlot?.Itemstack;
@@ -77,10 +79,12 @@ namespace LostRelics
     {
         public const string ClassName = "lostrelicsjewelry";
         public static readonly string[] SlotTypes = { "ring", "ring", "ring", "ring", "necklace", "circlet", "gauntlet", "belt", "liftbag",
-                                                      "cloak", "ring", "gauntlet", "ring", "necklace" };
+                                                      "cloak", "ring", "gauntlet", "ring", "necklace",
+                                                      "belt", "gauntlet", "circlet", "necklace", "ring" };
         /// <summary>Slots 10-11 come with the Belt of Many Things, 12-13 with the Circlet of Many Thoughts.</summary>
         public static readonly string[] SlotEnablers = { null, null, null, null, null, null, null, null, null,
-                                                         null, "belt-manythings", "belt-manythings", "circlet-manythoughts", "circlet-manythoughts" };
+                                                         null, "belt-manythings", "belt-manythings", "circlet-manythoughts", "circlet-manythoughts",
+                                                         "cloak-carrying", "cloak-carrying", "cloak-carrying", "cloak-carrying", "cloak-carrying" };
         public const int LiftBagSlot = 8;
         public const int CloakSlot = 9;
 
@@ -124,6 +128,33 @@ namespace LostRelics
                 if (Holds(i, path)) return true;
             }
             return false;
+        }
+
+        /// <summary>The 5th bag slot comes from the Belt of Lifting or the Cape of Carrying.</summary>
+        public bool HasExtraBag => Wears("belt-lifting") || WearsBase("cloak-carrying");
+
+        static readonly string[] carryingConflicts = { "belt-manythings", "circlet-manythoughts", "belt-lifting" };
+
+        /// <summary>The Cape of Carrying can't be worn with the Belt of Many Things, Circlet of Many Thoughts or Belt of Lifting.</summary>
+        public bool CompatibleWith(ItemStack stack, ItemSlot intoSlot)
+        {
+            if (stack?.Collectible.Code.Domain != LostRelicsMod.Domain) return true;
+            string path = stack.Collectible.Code.Path;
+            bool OtherHolds(string p)
+            {
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] == intoSlot || i == LiftBagSlot) continue;
+                    if (Holds(i, p)) return true;
+                }
+                return false;
+            }
+            if (path == "cloak-carrying")
+            {
+                foreach (var c in carryingConflicts) if (OtherHolds(c)) return false;
+            }
+            else if (Array.IndexOf(carryingConflicts, path) >= 0 && OtherHolds("cloak-carrying")) return false;
+            return true;
         }
 
         bool Holds(int i, string path)

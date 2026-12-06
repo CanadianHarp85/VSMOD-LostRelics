@@ -134,7 +134,7 @@ namespace LostRelics
         {
             if (bagSlots == null || bagSlots.Length != 4) return;
             var jew = JewelryFor(parentinv);
-            if (jew == null || !jew.Wears("belt-lifting")) return;
+            if (jew == null || !jew.HasExtraBag) return;
             var extra = jew[InventoryJewelry.LiftBagSlot];
             if (extra?.Itemstack == null) return;
             var arr = new ItemSlot[5];
@@ -156,21 +156,27 @@ namespace LostRelics
 
         static void TerrainCollisionPostfix(Entity entity, EntityPos entityPos, ref Vec3d newPosition)
         {
-            if (!(entity is EntityPlayer ep) || !LostRelicsMod.Worn(ep, "aqueri")) return;
-            if (ep.Controls.Sneak || ep.Controls.IsFlying || ep.MountedOn != null) return;
+            if (!(entity is EntityPlayer ep)) return;
+            if (ep.Controls.IsFlying || ep.MountedOn != null) return;
+            // Cape of Sailing: while sprinting, run 0.5 blocks above the water. Ring of Aqueri: walk on it unless sneaking.
+            double h;
+            if (LostRelicsMod.Worn(ep, "sailing") && ep.Controls.Sprint && ep.Controls.TriesToMove) h = 0.5;
+            else if (LostRelicsMod.Worn(ep, "aqueri") && !ep.Controls.Sneak) h = 0;
+            else return;
             if (newPosition.Y >= entityPos.Y + 0.0001) return; // only stop downward movement
 
             var ba = entity.World.BlockAccessor;
             int bx = (int)Math.Floor(newPosition.X), bz = (int)Math.Floor(newPosition.Z);
-            int by = (int)Math.Floor(newPosition.Y - 0.001);
+            int by = (int)Math.Floor(newPosition.Y - h - 0.001);
             var p = new BlockPos(bx, by, bz, entityPos.Dimension);
             var fluid = ba.GetBlock(p, BlockLayersAccess.Fluid);
             if (fluid == null || !fluid.IsLiquid() || fluid.LiquidCode != "water") return;
             p.Up();
             var above = ba.GetBlock(p, BlockLayersAccess.Fluid);
             if (above != null && above.IsLiquid()) return; // not the surface
-            double surface = by + 1;
-            // Only catch players coming from above the surface (so swimmers aren't yanked up).
+            if (h > 0 && ba.GetBlock(p).CollisionBoxes?.Length > 0) return;
+            double surface = by + 1 + h;
+            // Only catch players coming from above (so swimmers aren't yanked up).
             if (entityPos.Y < surface - 0.25) return;
             newPosition.Y = surface;
             entityPos.Motion.Y = 0;
