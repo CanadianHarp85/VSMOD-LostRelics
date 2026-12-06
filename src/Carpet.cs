@@ -20,6 +20,42 @@ namespace LostRelics
         const double TurnRate = 0.012; // radians-ish per tick unit, very slow
 
         double holdY = double.NaN;
+        const double BoostSpeed = MaxForward * 2;
+        const float BoostDuration = 7f;
+        const double DoubleTapWindow = 0.35;
+        double secondsSinceForwardPress = double.PositiveInfinity;
+        float boostRemaining;
+        bool wasForward;
+        Entity boostRider;
+
+        // Track input edges rather than key-repeat events. Do not allow a held key
+        // or a second double tap to extend an already active boost.
+        void UpdateBoost(EntityControls controls, float dt)
+        {
+            var rider = GetBehavior<EntityBehaviorSeatable>()?.Controller;
+            if (controls == null || rider != boostRider)
+            {
+                boostRider = rider;
+                boostRemaining = 0;
+                secondsSinceForwardPress = double.PositiveInfinity;
+                wasForward = controls?.Forward == true;
+                if (controls == null) return;
+            }
+            secondsSinceForwardPress += dt;
+            boostRemaining = Math.Max(0, boostRemaining - dt);
+            if (controls.Forward && !wasForward && !controls.Backward)
+            {
+                if (secondsSinceForwardPress <= DoubleTapWindow && boostRemaining <= 0 && ForwardSpeed <= MaxForward)
+                {
+                    boostRemaining = BoostDuration;
+                    ForwardSpeed = BoostSpeed;
+                    secondsSinceForwardPress = double.PositiveInfinity;
+                }
+                else secondsSinceForwardPress = 0;
+            }
+            wasForward = controls.Forward;
+            if (controls.Backward) boostRemaining = 0;
+        }
 
         public override bool ApplyGravity => false;
         public override double SwimmingOffsetY => 0;
@@ -62,6 +98,7 @@ namespace LostRelics
         {
             dt = Math.Min(0.5f, dt);
             var c = ControllerControls();
+            UpdateBoost(c, dt);
 
             if (c == null)
             {
@@ -71,6 +108,8 @@ namespace LostRelics
             else
             {
                 if (c.Forward && c.Backward) ForwardSpeed *= Math.Max(0, 1 - dt * 6);
+                else if (boostRemaining > 0) ForwardSpeed = BoostSpeed;
+                else if (ForwardSpeed > MaxForward && !c.Backward) ForwardSpeed = Math.Max(MaxForward, ForwardSpeed - Accel * dt);
                 else if (c.Forward) ForwardSpeed = Math.Min(MaxForward, ForwardSpeed + Accel * dt);
                 else if (c.Backward) ForwardSpeed = Math.Max(-MaxBackward, ForwardSpeed - Accel * dt);
                 // Neither pressed: keep gliding steadily at the current speed.
