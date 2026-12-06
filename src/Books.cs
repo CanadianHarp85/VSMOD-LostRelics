@@ -72,6 +72,20 @@ namespace LostRelics
                 if (api.Side == EnumAppSide.Client) Movement.WardingActive = true;
                 else Warding.Begin(ep);
             }
+
+            if (Kind == "valois")
+            {
+                long now = Reclamation.NowMs;
+                if (now < ep.WatchedAttributes.GetLong(Valois.ReadyAttr)) return;
+                ep.WatchedAttributes.SetLong(Valois.ReadyAttr, now + Valois.CooldownMs);
+                if (api.Side == EnumAppSide.Server) Valois.Fire(ep, entitySel);
+            }
+        }
+
+        public override void OnBeforeRender(ICoreClientAPI capi, ItemStack itemstack, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
+        {
+            base.OnBeforeRender(capi, itemstack, target, ref renderinfo);
+            if (Kind == "valois" && target == EnumItemRenderTarget.Gui) Valois.ApplyOverlay(capi, ref renderinfo);
         }
 
         public override bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
@@ -185,6 +199,7 @@ namespace LostRelics
                     continue;
                 }
                 if (!e.Alive || !(e is EntityAgent) || e is EntityPlayer || Ignored(e)) continue;
+                if (ResoluteCompat.IsValkoyev(e)) { ResoluteCompat.SendAway(e); continue; }
 
                 double t = 1.0 - Math.Min(1, dist / (Ahead + Radius));
                 double push = MinPush + (MaxPush - MinPush) * t;

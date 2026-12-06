@@ -9,10 +9,12 @@ and relics are found nowhere else:
 - **Gauntlet of Fire**
 - **Belts:** Lifting, Light, Bells, Anchors, Many Things
 - **Cloaks:** Valkoyev, Whimsy, Dashing, Carrying, Sailing (new cloak slot)
-- **Books:** Bounding, Soaring, Warding, Rigidity
+- **Books:** Bounding, Soaring, Warding, Rigidity, Valois (Valois only with Stand Resolute)
 - **Scrolls:** Everform, Avaloy, Valkoyev, Ascendance, Reconstruction
 - **Effigies:** Drifter, Valkoyev, Seraph
 - Ancient Tablet, Glider Frame, Magic Carpet, Hammer of Hephaestus Successor, temporal gears
+
+With Stand Resolute installed, the Scroll of Valkoyev summons a friendly Valkoyev for 3 minutes and the Book of Warding sends Valkoyev away.
 
 Jewelry is worn in the new "Relics" tab of the character dialog. All items are in the shared "AlmostMods" creative tab.
 

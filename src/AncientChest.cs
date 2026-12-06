@@ -16,6 +16,8 @@ namespace LostRelics
         public const double BombChance = 0.15;
 
         /// <summary>Everything an Ancient Chest can hold (one of these, picked evenly).</summary>
+        public static readonly string[] ResoluteOnlyPool = { "book-valois" };
+
         public static readonly string[] RelicPool =
         {
             "ring-aqueri", "ring-riftwalker", "ring-impact",
@@ -55,7 +57,10 @@ namespace LostRelics
 
         void PutRelic()
         {
-            var code = RelicPool[Api.World.Rand.Next(RelicPool.Length)];
+            // The Book of Valois only turns up when Stand Resolute is installed too.
+            int n = RelicPool.Length + (ResoluteCompat.Enabled(Api) ? ResoluteOnlyPool.Length : 0);
+            int pick = Api.World.Rand.Next(n);
+            var code = pick < RelicPool.Length ? RelicPool[pick] : ResoluteOnlyPool[pick - RelicPool.Length];
             var loc = code.Contains(":") ? new AssetLocation(code) : new AssetLocation(LostRelicsMod.Domain, code);
             ItemStack stack = null;
             var item = Api.World.GetItem(loc);

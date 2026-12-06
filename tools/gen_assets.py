@@ -239,6 +239,7 @@ tex('item/cloth-sailing', (235,235,225), 8, cloth(0,5,(40,90,170)))
 tex('item/cover-bounding', (110,50,140), 10)
 tex('item/cover-soaring', (200,200,215), 10)
 tex('item/cover-rigidity', (70,70,75), 8)
+tex('item/cover-valois', (235,215,150), 8)
 tex('item/cover-warding', (40,110,170), 10)
 for n, c in {'skyblue':(110,200,240),'rainbow':(230,120,200)}.items():
     def gem(im, c=c):
@@ -258,3 +259,11 @@ shape('item/book', {'cover': 'lostrelics:item/cover-bounding', 'paper': 'lostrel
     box('front', [3,3.25,2],[13,4,14], '#cover'), box('spine', [2.5,0,2],[3,4,14], '#cover'),
     box('gem', [7,4,7],[9,4.6,9], '#gem'), box('c1', [12,0.5,7],[13.5,3.5,9], '#metal'),
 ])
+
+# Book of Valois cooldown overlays: dark band from the top, shrinking as it recharges
+for k in range(1, 11):
+    im = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    h = int(round(32 * k / 10))
+    d.rectangle([0, 0, 31, h - 1], fill=(10, 10, 20, 200))
+    im.save(P('textures', 'gui', 'cooldown-%d.png' % k))

@@ -9,7 +9,8 @@
     "bounding",
     "warding",
     "soaring",
-    "rigidity"
+    "rigidity",
+    "valois"
    ]
   }
  ],
@@ -47,6 +48,14 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-black"
+   }
+  },
+  "*-valois": {
+   "cover": {
+    "base": "lostrelics:item/cover-valois"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-amber"
    }
   }
  },

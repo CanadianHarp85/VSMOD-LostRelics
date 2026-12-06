@@ -112,6 +112,8 @@ namespace LostRelics
 
             Try("EntityAgent.GetWalkSpeedMultiplier", () => h.Patch(AccessTools.Method(typeof(EntityAgent), nameof(EntityAgent.GetWalkSpeedMultiplier)), postfix: M(nameof(WalkSpeedPostfix))));
 
+            ResoluteCompat.ApplyPatches(h, log);
+
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
 
@@ -207,6 +209,7 @@ namespace LostRelics
             string path = attacker?.Code?.Path;
             if (path == null) return;
             if (Reclamation.IsHidden(target)) { __result = false; return; }
+            if (ResoluteCompat.IsSummoned(attacker)) { __result = false; return; } // summoned Valkoyev never targets players
             if (path.StartsWith("bell") && LostRelicsMod.Worn(target, "bells")) { __result = false; return; }
 
             if (path.StartsWith("drifter"))

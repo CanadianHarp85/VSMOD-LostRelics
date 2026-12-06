@@ -116,6 +116,7 @@ namespace LostRelics
             Warding.StartServer(api);
             Cloaks.StartServer(api);
             Rigidity.StartServer(api);
+            ResoluteCompat.StartServer(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)

@@ -47,7 +47,7 @@
  "desc-belt-light": "You shine with a white light, like a torch.",
  "desc-scroll-everform": "Craft with any vanilla item that has durability to give it +100,000 durability.",
  "desc-scroll-avaloy": "Hold right-click to read: returns you to your spawn point.",
- "desc-scroll-valkoyev": "Hold right-click to read: deals 15 damage to every drifter, bowtorn and shiver within 10 blocks.",
+ "desc-scroll-valkoyev": "Hold right-click to read: deals 15 damage to every drifter, bowtorn and shiver within 10 blocks. With Stand Resolute installed, it instead calls a Valkoyev to fight rust creatures beside you for 3 minutes. It never attacks players.",
  "desc-scroll-ascendance": "Hold right-click to read: launches you 25 blocks up. No fall damage for 20 seconds.",
  "desc-scroll-reconstruction": "Hold right-click to read: fully repairs every broken ruin item within 10 blocks, like pitch glue.",
  "desc-gliderframe": "Right-click in the air to start or stop gliding. Shift + right-click to put a glider in or take it out.",
@@ -114,5 +114,7 @@
  "item-book-soaring": "Book of Soaring",
  "desc-book-soaring": "Right-click to soar 8 blocks up and 16 forward with no fall damage. Works in the air too, but only 3 up and 12 forward. 2 second cooldown. Tiring, like sprinting.",
  "item-book-rigidity": "Book of Rigidity",
- "desc-book-rigidity": "While you hold this book, creatures within 8 blocks stop walking and can't walk."
+ "desc-book-rigidity": "While you hold this book, creatures within 8 blocks stop walking and can't walk.",
+ "item-book-valois": "Book of Valois",
+ "desc-book-valois": "Right-click to fire a Valkoyev's sonic blast at whatever you're looking at (18 blocks). 25 second cooldown."
 }

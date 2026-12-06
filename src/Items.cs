@@ -86,6 +86,8 @@ namespace LostRelics
                     break;
 
                 case "valkoyev":
+                    // With Stand Resolute installed, the scroll calls a Valkoyev to fight beside you for 3 minutes.
+                    if (ResoluteCompat.Enabled(api) && ResoluteCompat.Summon(eplr)) break;
                     int hits = 0;
                     var center = eplr.Pos.XYZ;
                     foreach (var e in api.World.GetEntitiesAround(center, 10, 10, IsRustCreature))
