@@ -99,7 +99,7 @@
  "desc-cloak-valkoyev": "Sneak + jump to leap 4 blocks up and hang at the top for half a second.",
  "desc-cloak-whimsy": "Spin around to slowly lift off the ground. You never take fall damage, and you fall slowly after dropping 20 blocks.",
  "desc-cloak-dashing": "Double-tap forward to dash 6 blocks. Hits you land during a dash do double damage.",
- "desc-book-bounding": "Right-click to bound 12 blocks up and 16 blocks forward, then bounce 3 blocks on landing with no fall damage. 2 second cooldown. Tiring, like sprinting.",
+ "desc-book-bounding": "Right-click while standing on solid ground to bound 12 blocks up and 16 blocks forward, then bounce 3 blocks on landing with no fall damage. 2 second cooldown. Tiring, like sprinting.",
  "desc-book-warding": "Hold right-click to ward: everything in front of you (4 blocks, centred 2 ahead) is pushed back and projectiles turn away, like a Temporal Field idol. You can't run or jump while warding.",
  "slot-carrying": "Cape of Carrying",
  "item-cloak-carrying": "Cape of Carrying",
@@ -110,5 +110,7 @@
  "lbl-gauntlet": "Gauntlet",
  "lbl-necklace": "Necklace",
  "lbl-circlet": "Circlet",
- "lbl-belt": "Belt"
+ "lbl-belt": "Belt",
+ "item-book-soaring": "Book of Soaring",
+ "desc-book-soaring": "Right-click to soar 8 blocks up and 16 forward with no fall damage. Works in the air too, but only 3 up and 12 forward. 2 second cooldown. Tiring, like sprinting."
 }

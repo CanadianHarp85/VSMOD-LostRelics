@@ -41,15 +41,20 @@ namespace LostRelics
             }
             handling = EnumHandHandling.PreventDefault;
 
-            if (Kind == "bounding")
+            if (Kind == "bounding" || Kind == "soaring")
             {
                 long now = Reclamation.NowMs;
                 if (now < ep.WatchedAttributes.GetLong(BoundReadyAttr)) return;
+                // Bounding needs solid ground under your feet; Soaring also works in the air, but weaker.
+                bool grounded = ep.OnGround || ep.FeetInLiquid;
+                if (Kind == "bounding" && !grounded && api.Side == EnumAppSide.Client) return; // the client decides; server position can lag
                 if (api.Side == EnumAppSide.Client)
                 {
                     // The server sets the cooldown; mirror it locally so a quick double click can't fire twice.
                     ep.WatchedAttributes.SetLong(BoundReadyAttr, now + BoundCooldownMs);
-                    Movement.StartBound((ICoreClientAPI)api);
+                    if (Kind == "bounding") Movement.StartBound((ICoreClientAPI)api, 12, 16, true);
+                    else if (grounded) Movement.StartBound((ICoreClientAPI)api, 8, 16, false);
+                    else Movement.StartBound((ICoreClientAPI)api, 3, 12, false);
                     api.World.PlaySoundAt(new AssetLocation("game:sounds/effect/swoosh"), ep, null, true, 24, 1f);
                 }
                 else

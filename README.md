@@ -9,7 +9,7 @@ and relics are found nowhere else:
 - **Gauntlet of Fire**
 - **Belts:** Lifting, Light, Bells, Anchors, Many Things
 - **Cloaks:** Valkoyev, Whimsy, Dashing, Carrying, Sailing (new cloak slot)
-- **Books:** Bounding, Warding
+- **Books:** Bounding, Soaring, Warding
 - **Scrolls:** Everform, Avaloy, Valkoyev, Ascendance, Reconstruction
 - **Effigies:** Drifter, Valkoyev, Seraph
 - Ancient Tablet, Glider Frame, Magic Carpet, Hammer of Hephaestus Successor, temporal gears

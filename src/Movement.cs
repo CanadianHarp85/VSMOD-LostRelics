@@ -34,6 +34,8 @@ namespace LostRelics
         static int boundPhase; // 0 idle, 1 rising, 2 gliding/falling, 3 bounced
         static Vec3d boundStart, boundDir;
         static long boundSafetyMs;
+        static double boundUp = 12, boundForward = 16;
+        static bool boundBounce = true;
 
         public static bool WardingActive;
 
@@ -117,7 +119,7 @@ namespace LostRelics
             {
                 if (now > boundSafetyMs) { boundPhase = 0; return; }
                 double gone = Dist2D(e.Pos.XYZ, boundStart);
-                bool pushForward = gone < 16 && !e.CollidedHorizontally;
+                bool pushForward = gone < boundForward && !e.CollidedHorizontally;
                 if (pushForward)
                 {
                     e.Pos.Motion.X = boundDir.X * 0.16;
@@ -125,22 +127,23 @@ namespace LostRelics
                 }
                 if (boundPhase == 1)
                 {
-                    double remaining = boundStart.Y + 12 - e.Pos.Y;
+                    double remaining = boundStart.Y + boundUp - e.Pos.Y;
                     if (remaining <= 0 || e.CollidedVertically && e.Pos.Motion.Y <= 0 && !e.OnGround) boundPhase = 2;
                     else e.Pos.Motion.Y = Math.Min(0.5, Math.Max(0.12, remaining * 0.06 + 0.08));
                 }
                 else if (boundPhase == 2 && e.OnGround)
                 {
                     boundPhase = 0;
-                    ClientEffects.Launch(3);
+                    if (boundBounce) ClientEffects.Launch(3);
                     Fx.Burst(capi.World, e.Pos.XYZ, ColorUtil.ToRgba(200, 120, 220, 255), 16);
                 }
                 if (capi.World.Rand.NextDouble() < 0.4) Fx.Sparkle(capi.World, e.Pos.XYZ, ColorUtil.ToRgba(200, 120, 220, 255), 1, 0.4f);
             }
         }
 
-        public static void StartBound(ICoreClientAPI capi)
+        public static void StartBound(ICoreClientAPI capi, double up, double forward, bool bounce)
         {
+            boundUp = up; boundForward = forward; boundBounce = bounce;
             var e = capi.World.Player?.Entity;
             if (e == null) return;
             boundStart = e.Pos.XYZ;

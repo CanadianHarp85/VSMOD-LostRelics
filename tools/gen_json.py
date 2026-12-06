@@ -49,7 +49,8 @@ jewelry('cloak', 'cloak', {
   "carrying": {"cloth": {"base": "lostrelics:item/cloth-carrying"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-rainbow"}},
   "sailing": {"cloth": {"base": "lostrelics:item/cloth-sailing"}, "metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-aqua"}}})
 books = {"bounding": {"cover": {"base": "lostrelics:item/cover-bounding"}, "gem": {"base": "lostrelics:item/gem-violet"}},
-         "warding": {"cover": {"base": "lostrelics:item/cover-warding"}, "gem": {"base": "lostrelics:item/gem-skyblue"}}}
+         "warding": {"cover": {"base": "lostrelics:item/cover-warding"}, "gem": {"base": "lostrelics:item/gem-skyblue"}},
+         "soaring": {"cover": {"base": "lostrelics:item/cover-soaring"}, "gem": {"base": "lostrelics:item/gem-white"}}}
 W('itemtypes/book.json', {
   "code": "book", "class": "LostRelicsBook", "maxstacksize": 1,
   "variantgroups": [{"code": "type", "states": list(books.keys())}],
