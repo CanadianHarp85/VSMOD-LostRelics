@@ -115,6 +115,7 @@ namespace LostRelics
             Minerology.StartServer(api);
             Warding.StartServer(api);
             Cloaks.StartServer(api);
+            Rigidity.StartServer(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)

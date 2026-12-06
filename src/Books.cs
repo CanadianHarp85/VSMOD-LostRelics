@@ -301,3 +301,56 @@ namespace LostRelics
         }
     }
 }
+
+namespace LostRelics
+{
+    /// <summary>Book of Rigidity: while held, creatures within 8 blocks stop walking and can't walk.</summary>
+    public static class Rigidity
+    {
+        public const double Radius = 8;
+        /// <summary>Entity ids held in place right now (server).</summary>
+        public static readonly HashSet<long> Frozen = new HashSet<long>();
+        static ICoreServerAPI sapi;
+
+        public static void StartServer(ICoreServerAPI api)
+        {
+            sapi = api;
+            Frozen.Clear();
+            api.Event.RegisterGameTickListener(OnTick, 100);
+        }
+
+        static bool Holds(EntityPlayer ep)
+        {
+            bool Is(ItemSlot s) => s?.Itemstack?.Collectible is ItemRelicBook && s.Itemstack.Collectible.Code.Path == "book-rigidity";
+            return Is(ep.RightHandItemSlot) || Is(ep.LeftHandItemSlot);
+        }
+
+        static void OnTick(float dt)
+        {
+            var now = new HashSet<long>();
+            foreach (IServerPlayer p in sapi.World.AllOnlinePlayers)
+            {
+                var ep = p.Entity;
+                if (ep == null || !ep.Alive || !Holds(ep)) continue;
+                var ents = sapi.World.GetEntitiesAround(ep.Pos.XYZ, (float)Radius, (float)Radius,
+                    e => e is EntityAgent && !(e is EntityPlayer) && e.Alive && e.Pos.DistanceTo(ep.Pos.XYZ) <= Radius);
+                if (ents == null) continue;
+                foreach (var e in ents)
+                {
+                    now.Add(e.EntityId);
+                    var agent = (EntityAgent)e;
+                    if (!Frozen.Contains(e.EntityId))
+                    {
+                        agent.GetBehavior<EntityBehaviorTaskAI>()?.PathTraverser?.Stop();
+                        if (sapi.World.Rand.NextDouble() < 0.5) Fx.Sparkle(sapi.World, e.Pos.XYZ.Add(0, e.SelectionBox.Y2, 0), ColorUtil.ToRgba(200, 150, 170, 200), 3, 0.3f);
+                    }
+                    agent.Controls.WalkVector.Set(0, 0, 0);
+                    agent.Pos.Motion.X = 0;
+                    agent.Pos.Motion.Z = 0;
+                }
+            }
+            Frozen.Clear();
+            Frozen.UnionWith(now);
+        }
+    }
+}

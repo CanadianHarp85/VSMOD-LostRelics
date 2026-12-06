@@ -8,7 +8,8 @@
    "states": [
     "bounding",
     "warding",
-    "soaring"
+    "soaring",
+    "rigidity"
    ]
   }
  ],
@@ -38,6 +39,14 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-white"
+   }
+  },
+  "*-rigidity": {
+   "cover": {
+    "base": "lostrelics:item/cover-rigidity"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-black"
    }
   }
  },

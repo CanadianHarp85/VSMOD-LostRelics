@@ -112,5 +112,7 @@
  "lbl-circlet": "Circlet",
  "lbl-belt": "Belt",
  "item-book-soaring": "Book of Soaring",
- "desc-book-soaring": "Right-click to soar 8 blocks up and 16 forward with no fall damage. Works in the air too, but only 3 up and 12 forward. 2 second cooldown. Tiring, like sprinting."
+ "desc-book-soaring": "Right-click to soar 8 blocks up and 16 forward with no fall damage. Works in the air too, but only 3 up and 12 forward. 2 second cooldown. Tiring, like sprinting.",
+ "item-book-rigidity": "Book of Rigidity",
+ "desc-book-rigidity": "While you hold this book, creatures within 8 blocks stop walking and can't walk."
 }

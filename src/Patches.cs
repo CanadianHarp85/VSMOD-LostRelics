@@ -110,6 +110,8 @@ namespace LostRelics
             // Client GUI only, but patched on both sides: Apply runs once per process and the server may start first.
             Try("GuiComposerHelpers.AddItemSlotGrid", () => h.Patch(HotbarBagSlot.TargetMethod(), postfix: new HarmonyMethod(typeof(HotbarBagSlot), nameof(HotbarBagSlot.AfterAddSlotGrid))));
 
+            Try("EntityAgent.GetWalkSpeedMultiplier", () => h.Patch(AccessTools.Method(typeof(EntityAgent), nameof(EntityAgent.GetWalkSpeedMultiplier)), postfix: M(nameof(WalkSpeedPostfix))));
+
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
 
@@ -396,6 +398,13 @@ namespace LostRelics
             if (damageSource == null || damage <= 0) return;
             var by = damageSource.GetCauseEntity();
             if (by is EntityPlayer && by != __instance && Cloaks.Dashing(by)) damage *= 2;
+        }
+    
+        // ---------------------------------------------------------------- Book of Rigidity
+
+        static void WalkSpeedPostfix(EntityAgent __instance, ref double __result)
+        {
+            if (Rigidity.Frozen.Count > 0 && !(__instance is EntityPlayer) && Rigidity.Frozen.Contains(__instance.EntityId)) __result = 0;
         }
     }
 }

@@ -238,6 +238,7 @@ tex('item/cloth-carrying', (95,70,45), 10, cloth(0,4,(215,170,60)))
 tex('item/cloth-sailing', (235,235,225), 8, cloth(0,5,(40,90,170)))
 tex('item/cover-bounding', (110,50,140), 10)
 tex('item/cover-soaring', (200,200,215), 10)
+tex('item/cover-rigidity', (70,70,75), 8)
 tex('item/cover-warding', (40,110,170), 10)
 for n, c in {'skyblue':(110,200,240),'rainbow':(230,120,200)}.items():
     def gem(im, c=c):
