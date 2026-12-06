@@ -84,6 +84,7 @@ namespace LostRelics
             api.RegisterBlockEntityClass("LostRelicsEffigy", typeof(BlockEntityEffigy));
             api.RegisterBlockEntityClass("LostRelicsTablet", typeof(BlockEntityAncientTablet));
             api.RegisterEntity("LostRelicsMagicCarpet", typeof(EntityMagicCarpet));
+            api.RegisterEntity("LostRelicsThunderlordEcho", typeof(EntityThunderlordEcho));
 
             if (!Harmony.HasAnyPatches(HarmonyId))
             {
@@ -117,6 +118,8 @@ namespace LostRelics
             Cloaks.StartServer(api);
             Rigidity.StartServer(api);
             ResoluteCompat.StartServer(api);
+            ThunderlordRitual.StartServer(api);
+            Nightmare.StartServer(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -264,6 +267,7 @@ namespace LostRelics
             JewelryTab.Setup(api, this);
             ClientEffects.Start(api);
             DrifterSenses.Start(api);
+            Nightmare.StartClient(api);
         }
 
         void OnClientLevelFinalize()

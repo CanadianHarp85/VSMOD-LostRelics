@@ -1,0 +1,17 @@
+[
+ {
+  "ingredientPattern": "G",
+  "width": 1,
+  "height": 1,
+  "ingredients": {
+   "G": {
+    "type": "block",
+    "code": "lostrelics:dementedglass"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:warpedbottle"
+  }
+ }
+]

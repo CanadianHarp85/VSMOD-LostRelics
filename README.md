@@ -9,12 +9,16 @@ and relics are found nowhere else:
 - **Gauntlet of Fire**
 - **Belts:** Lifting, Light, Bells, Anchors, Many Things
 - **Cloaks:** Valkoyev, Whimsy, Dashing, Carrying, Sailing (new cloak slot)
-- **Books:** Bounding, Soaring, Warding, Rigidity, Valois (Valois only with Stand Resolute)
+- **Books:** Bounding, Soaring, Warding, Rigidity, Valois (Valois only with Stand Resolute), Thunderlord Ritual tome
 - **Scrolls:** Everform, Avaloy, Valkoyev, Ascendance, Reconstruction
 - **Effigies:** Drifter, Valkoyev, Seraph
 - Ancient Tablet, Glider Frame, Magic Carpet, Hammer of Hephaestus Successor, temporal gears
 
 With Stand Resolute installed, the Scroll of Valkoyev summons a friendly Valkoyev for 3 minutes and the Book of Warding sends Valkoyev away.
+
+**Thunderlord Ritual** (needs Stand Resolute, Temporal Field and Stability Spikes): build a Temporal Field Block ringed by Enlightened Glass with an Empowered Instability Spike on top, use the tome on the spike (it glows red), then slay two Valkoyev within 6 blocks. The first drops your temporal stability to 0, the second summons a Thunderlord Echo (2000 HP, tier 9 stomps, about 34 blocks tall). While it lives, drifters burn and Valkoyev kneel.
+
+**Nightmare Shivers** drop Demented Glass, which darkens the area around it and crafts into a Warped Bottle that instantly rots food in any inventory it shares.
 
 Jewelry is worn in the new "Relics" tab of the character dialog. All items are in the shared "AlmostMods" creative tab.
 

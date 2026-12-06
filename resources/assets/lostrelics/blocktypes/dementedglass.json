@@ -1,0 +1,45 @@
+{
+ "code": "dementedglass",
+ "class": "Block",
+ "shape": {
+  "base": "game:block/glass/framed"
+ },
+ "drawtype": "json",
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "almostmods": [
+   "*"
+  ]
+ },
+ "blockmaterial": "Glass",
+ "faceCullMode": "MergeMaterial",
+ "lightAbsorption": 32,
+ "renderPass": "Transparent",
+ "vertexFlags": {
+  "zOffset": 2
+ },
+ "textures": {
+  "material": {
+   "base": "lostrelics:block/dementedglass"
+  }
+ },
+ "resistance": 0.5,
+ "sideopaque": {
+  "all": false
+ },
+ "sounds": {
+  "place": "game:player/buildhigh",
+  "break": "game:block/glass",
+  "hit": "game:block/glass",
+  "walk": "game:walk/glass*"
+ },
+ "drops": [
+  {
+   "type": "block",
+   "code": "lostrelics:dementedglass"
+  }
+ ],
+ "materialDensity": 2500
+}

@@ -1,0 +1,99 @@
+{
+ "code": "warpedbottle",
+ "maxstacksize": 1,
+ "shape": {
+  "base": "game:item/clutter/art/bottle"
+ },
+ "textures": {
+  "yellow": {
+   "base": "lostrelics:block/dementedglass"
+  },
+  "ruby": {
+   "base": "lostrelics:item/gem-black"
+  },
+  "wood-generic": {
+   "base": "game:block/wood/debarked/oak"
+  }
+ },
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "almostmods": [
+   "*"
+  ]
+ },
+ "materialDensity": 2500,
+ "guiTransform": {
+  "translation": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  },
+  "rotation": {
+   "x": -22,
+   "y": -45,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.3,
+   "z": 0.5
+  },
+  "scale": 2.2
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 2.5
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.9,
+   "y": -0.4,
+   "z": -0.6
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.1,
+   "z": 0.5
+  },
+  "scale": 0.7
+ },
+ "fpHandTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0.2,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": -30,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.2,
+   "z": 0.5
+  },
+  "scale": 2
+ }
+}

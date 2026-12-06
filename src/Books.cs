@@ -73,6 +73,17 @@ namespace LostRelics
                 else Warding.Begin(ep);
             }
 
+            if (Kind == "thunderlord")
+            {
+                // Use the tome on a charged-ready Empowered Instability Spike altar.
+                if (api.Side == EnumAppSide.Server && blockSel != null && ThunderlordRitual.TryCharge(ep.Player as IServerPlayer, blockSel.Position))
+                {
+                    slot.TakeOut(1);
+                    slot.MarkDirty();
+                }
+                return;
+            }
+
             if (Kind == "valois")
             {
                 long now = Reclamation.NowMs;

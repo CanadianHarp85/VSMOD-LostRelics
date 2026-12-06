@@ -52,7 +52,8 @@ books = {"bounding": {"cover": {"base": "lostrelics:item/cover-bounding"}, "gem"
          "warding": {"cover": {"base": "lostrelics:item/cover-warding"}, "gem": {"base": "lostrelics:item/gem-skyblue"}},
          "soaring": {"cover": {"base": "lostrelics:item/cover-soaring"}, "gem": {"base": "lostrelics:item/gem-white"}},
          "rigidity": {"cover": {"base": "lostrelics:item/cover-rigidity"}, "gem": {"base": "lostrelics:item/gem-black"}},
-         "valois": {"cover": {"base": "lostrelics:item/cover-valois"}, "gem": {"base": "lostrelics:item/gem-amber"}}}
+         "valois": {"cover": {"base": "lostrelics:item/cover-valois"}, "gem": {"base": "lostrelics:item/gem-amber"}},
+         "thunderlord": {"cover": {"base": "lostrelics:item/cover-thunderlord"}, "gem": {"base": "lostrelics:item/gem-red"}}}
 W('itemtypes/book.json', {
   "code": "book", "class": "LostRelicsBook", "maxstacksize": 1,
   "variantgroups": [{"code": "type", "states": list(books.keys())}],

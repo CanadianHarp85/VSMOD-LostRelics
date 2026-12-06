@@ -112,6 +112,10 @@ namespace LostRelics
 
             Try("EntityAgent.GetWalkSpeedMultiplier", () => h.Patch(AccessTools.Method(typeof(EntityAgent), nameof(EntityAgent.GetWalkSpeedMultiplier)), postfix: M(nameof(WalkSpeedPostfix))));
 
+            // Warped Bottle: food sharing an inventory with it rots at once.
+            Try("InventoryBase.GetTransitionSpeedMul", () => h.Patch(AccessTools.Method(typeof(InventoryBase), nameof(InventoryBase.GetTransitionSpeedMul)), postfix: new HarmonyMethod(typeof(Nightmare), nameof(Nightmare.TransitionSpeedPostfix))));
+            Try("InventoryGeneric.GetTransitionSpeedMul", () => h.Patch(AccessTools.Method(typeof(InventoryGeneric), nameof(InventoryGeneric.GetTransitionSpeedMul)), postfix: new HarmonyMethod(typeof(Nightmare), nameof(Nightmare.TransitionSpeedPostfix))));
+
             ResoluteCompat.ApplyPatches(h, log);
 
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
@@ -407,7 +411,9 @@ namespace LostRelics
 
         static void WalkSpeedPostfix(EntityAgent __instance, ref double __result)
         {
-            if (Rigidity.Frozen.Count > 0 && !(__instance is EntityPlayer) && Rigidity.Frozen.Contains(__instance.EntityId)) __result = 0;
+            if (__instance is EntityPlayer) return;
+            if (Rigidity.Frozen.Count > 0 && Rigidity.Frozen.Contains(__instance.EntityId)) __result = 0;
+            else if (EntityThunderlordEcho.Kneeling.Count > 0 && EntityThunderlordEcho.Kneeling.Contains(__instance.EntityId)) __result = 0;
         }
     }
 }

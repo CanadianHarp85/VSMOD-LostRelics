@@ -58,9 +58,10 @@ namespace LostRelics
         void PutRelic()
         {
             // The Book of Valois only turns up when Stand Resolute is installed too.
-            int n = RelicPool.Length + (ResoluteCompat.Enabled(Api) ? ResoluteOnlyPool.Length : 0);
-            int pick = Api.World.Rand.Next(n);
-            var code = pick < RelicPool.Length ? RelicPool[pick] : ResoluteOnlyPool[pick - RelicPool.Length];
+            var pool = new System.Collections.Generic.List<string>(RelicPool);
+            if (ResoluteCompat.Enabled(Api)) pool.AddRange(ResoluteOnlyPool);
+            if (ThunderlordRitual.Available(Api)) pool.Add("book-thunderlord");
+            var code = pool[Api.World.Rand.Next(pool.Count)];
             var loc = code.Contains(":") ? new AssetLocation(code) : new AssetLocation(LostRelicsMod.Domain, code);
             ItemStack stack = null;
             var item = Api.World.GetItem(loc);

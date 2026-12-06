@@ -10,7 +10,8 @@
     "warding",
     "soaring",
     "rigidity",
-    "valois"
+    "valois",
+    "thunderlord"
    ]
   }
  ],
@@ -56,6 +57,14 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-amber"
+   }
+  },
+  "*-thunderlord": {
+   "cover": {
+    "base": "lostrelics:item/cover-thunderlord"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-red"
    }
   }
  },

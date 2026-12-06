@@ -116,5 +116,18 @@
  "item-book-rigidity": "Book of Rigidity",
  "desc-book-rigidity": "While you hold this book, creatures within 8 blocks stop walking and can't walk.",
  "item-book-valois": "Book of Valois",
- "desc-book-valois": "Right-click to fire a Valkoyev's sonic blast at whatever you're looking at (18 blocks). 25 second cooldown."
+ "desc-book-valois": "Right-click to fire a Valkoyev's sonic blast at whatever you're looking at (18 blocks). 25 second cooldown.",
+ "item-book-thunderlord": "Tome of the Thunderlord Ritual",
+ "itemdesc-book-thunderlord": "Only stirs when Stand Resolute, Temporal Field and Stability Spikes are all present.\nBuild the altar: a Temporal Field Block with Enlightened Glass on its four sides and an Empowered Instability Spike on top. Use this tome on the spike to charge it (the tome is consumed and the spike glows red).\nThen slay two Valkoyev within 6 blocks of the altar. The first takes your temporal stability. The second calls a Thunderlord Echo.",
+ "entity-thunderlordecho": "Thunderlord Echo",
+ "item-creature-thunderlordecho": "Creature (Thunderlord Echo)",
+ "block-dementedglass": "Demented Glass",
+ "blockdesc-dementedglass": "Dropped by Nightmare Shivers. Light seems to drain away around it: the area within 8 blocks grows darker.",
+ "item-warpedbottle": "Warped Bottle",
+ "itemdesc-warpedbottle": "Rots all food in any inventory it is stored in, instantly. Good for nothing else.",
+ "ritual-badaltar": "Nothing happens. The tome wants an Empowered Instability Spike on a Temporal Field Block ringed by Enlightened Glass.",
+ "ritual-already": "This altar already burns red.",
+ "ritual-charged": "The spike drinks the tome and glows a deep red. Slay two Valkoyev near it.",
+ "ritual-first": "The first Valkoyev falls. Your stability collapses.",
+ "ritual-echo": "The sky splits. A Thunderlord Echo has answered the ritual."
 }

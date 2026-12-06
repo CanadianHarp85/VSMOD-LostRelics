@@ -1,0 +1,77 @@
+{
+ "code": "thunderlordecho",
+ "class": "LostRelicsThunderlordEcho",
+ "tags": [
+  "animal"
+ ],
+ "hitboxSize": {
+  "x": 6,
+  "y": 30
+ },
+ "deadHitboxSize": {
+  "x": 6,
+  "y": 4
+ },
+ "eyeHeight": 30,
+ "knockbackResistance": 1,
+ "weight": 100000,
+ "attributes": {
+  "isMechanical": true
+ },
+ "client": {
+  "renderer": "Shape",
+  "size": 6,
+  "shape": {
+   "base": "game:entity/lore/supermech/thunderlord"
+  },
+  "textures": {
+   "rust": {
+    "base": "game:block/metal/tarnished/rust"
+   }
+  },
+  "behaviors": [
+   {
+    "code": "repulseagents"
+   },
+   {
+    "code": "controlledphysics",
+    "stepHeight": 3.1
+   },
+   {
+    "code": "interpolateposition"
+   }
+  ],
+  "animations": [
+   {
+    "code": "walk",
+    "animation": "walk",
+    "animationSpeed": 0.5
+   }
+  ]
+ },
+ "server": {
+  "behaviors": [
+   {
+    "code": "repulseagents"
+   },
+   {
+    "code": "controlledphysics",
+    "stepHeight": 3.1
+   },
+   {
+    "code": "health",
+    "currenthealth": 2000,
+    "maxhealth": 2000
+   },
+   {
+    "code": "despawn",
+    "minPlayerDistance": 256,
+    "minSeconds": 600
+   }
+  ]
+ },
+ "sounds": {
+  "hurt": "game:effect/anvilhit",
+  "death": "game:weather/lightning-verynear"
+ }
+}
