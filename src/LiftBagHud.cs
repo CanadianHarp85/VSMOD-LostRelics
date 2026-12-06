@@ -1,75 +1,77 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 
 namespace LostRelics
 {
     /// <summary>
-    /// Belt of Lifting: shows the 5th bag slot right next to the 4 vanilla bag slots at the end of the hotbar,
-    /// only while the belt is worn.
+    /// The 5th bag slot (Belt of Lifting / Cape of Carrying) is added to the vanilla hotbar itself, right after the
+    /// 4 bag slots, with the same basket icon and spacing. The hotbar grows by one slot while it's there.
     /// </summary>
-    public class HudLiftBag : HudElement
+    public static class HotbarBagSlot
     {
-        readonly LostRelicsMod mod;
-        bool shown;
+        const string GridKey = "lrliftbag";
+        static ICoreClientAPI capi;
+        static LostRelicsMod mod;
+        static bool shownInHotbar;
 
-        public HudLiftBag(ICoreClientAPI capi, LostRelicsMod mod) : base(capi)
+        public static void Start(ICoreClientAPI api, LostRelicsMod m)
         {
-            this.mod = mod;
-            capi.Event.RegisterGameTickListener(_ => Refresh(), 500);
+            capi = api;
+            mod = m;
+            api.Event.RegisterGameTickListener(_ => Refresh(), 500);
         }
 
-        public override string ToggleKeyCombinationCode => null;
-        public override bool Focusable => false;
-        public override double DrawOrder => 0.2;
+        static bool Wanted => mod?.ClientInv != null && mod.ClientInv.HasExtraBag;
 
-        void Refresh()
+        /// <summary>Recompose the hotbar when the slot should appear or disappear.</summary>
+        public static void Refresh()
         {
-            var e = capi.World.Player?.Entity;
-            bool want = e != null && mod.ClientInv != null && (LostRelicsMod.Worn(e, "lifting") || LostRelicsMod.Worn(e, "carrying"));
-            if (want == shown) return;
-            shown = want;
-            if (want)
+            if (capi == null || Wanted == shownInHotbar) return;
+            try
             {
-                try { Compose(); TryOpen(); }
-                catch (System.Exception ex)
-                {
-                    // Never take the game down over this little HUD; the bag slot still works through the backpack.
-                    capi.Logger.Error("[lostrelics] Could not show the extra bag slot: {0}", ex.Message);
-                }
+                var hud = capi.Gui.LoadedGuis.Find(d => d.GetType().Name == "HudHotbar");
+                var compose = hud == null ? null : AccessTools.Method(hud.GetType(), "ComposeGuis");
+                if (compose == null) return;
+                shownInHotbar = Wanted; // set first so a failure doesn't retry every tick
+                compose.Invoke(hud, null);
             }
-            else TryClose();
+            catch (Exception e)
+            {
+                capi.Logger.Error("[lostrelics] Could not add the extra bag slot to the hotbar: {0}", e.InnerException?.Message ?? e.Message);
+            }
         }
 
-        void Compose()
+        /// <summary>Harmony postfix on GuiComposerHelpers.AddItemSlotGrid (the overload with selective slots).</summary>
+        public static void AfterAddSlotGrid(GuiComposer composer, ElementBounds bounds, string key)
         {
-            // Sits just right of the vanilla hotbar (850 wide, centred at the bottom, 5 up).
-            // The alignment offset goes on the dialog itself; child bounds stay at 0,0 so the
-            // background blur region stays inside the surface.
-            double pad = GuiStyle.ElementToDialogPadding;
-            double slot = GuiElementPassiveItemSlot.unscaledSlotSize + GuiElementItemSlotGridBase.unscaledSlotPadding;
-            double width = slot + 2 * pad;
+            if (key != "backpackgrid" || composer?.DialogName != "inventory-hotbar") return;
+            bool want = Wanted;
+            shownInHotbar = want;
+            if (!want) return;
+            try
+            {
+                double step = GuiElementPassiveItemSlot.unscaledSlotSize + GuiElementItemSlotGridBase.unscaledSlotPadding;
+                // Widen the hotbar panel by one slot and shift the vanilla bag slots left to make room.
+                if (bounds.ParentBounds != null) bounds.ParentBounds.fixedWidth += step;
+                if (composer.Bounds != null) composer.Bounds.fixedWidth += step;
+                bounds.fixedOffsetX -= step;
 
-            var slotBounds = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, 0, 1, 1);
-            var bgBounds = ElementBounds.Fill.WithFixedPadding(pad);
-            bgBounds.BothSizing = ElementSizing.FitToChildren;
-            bgBounds.WithChildren(slotBounds);
-            var dialogBounds = ElementStdBounds.AutosizedMainDialog
-                .WithAlignment(EnumDialogArea.CenterBottom)
-                .WithFixedAlignmentOffset(850 / 2.0 + width / 2.0 + 4, 0);
-
-            SingleComposer = capi.Gui.CreateCompo("lostrelics-liftbag", dialogBounds)
-                .AddShadedDialogBG(bgBounds, false)
-                .BeginChildElements(bgBounds)
-                .AddItemSlotGrid(mod.ClientInv, p => capi.Network.SendPacketClient(p), 1, new[] { InventoryJewelry.LiftBagSlot }, slotBounds, "liftbag")
-                .EndChildElements()
-                .Compose();
-            SingleComposer.GetSlotGrid("liftbag").KeyboardControlEnabled = false;
+                var mine = ElementStdBounds.SlotGrid(EnumDialogArea.RightFixed, 0, 10, 1, 1).WithFixedAlignmentOffset(-10, 0);
+                composer.AddItemSlotGrid(mod.ClientInv, p => capi.Network.SendPacketClient(p), 1, new[] { InventoryJewelry.LiftBagSlot }, mine, GridKey);
+            }
+            catch (Exception e)
+            {
+                capi?.Logger.Error("[lostrelics] Extra bag slot: {0}", e.Message);
+            }
         }
 
-        public override bool TryClose() { shown = false; return base.TryClose(); }
-        public override void OnRenderGUI(float deltaTime)
+        public static MethodInfo TargetMethod()
         {
-            if (shown) base.OnRenderGUI(deltaTime);
+            return AccessTools.Method(typeof(GuiComposerHelpers), nameof(GuiComposerHelpers.AddItemSlotGrid),
+                new[] { typeof(GuiComposer), typeof(IInventory), typeof(Action<object>), typeof(int), typeof(int[]), typeof(ElementBounds), typeof(string) });
         }
     }
 }

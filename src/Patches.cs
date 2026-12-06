@@ -107,6 +107,9 @@ namespace LostRelics
 
             Try("Entity.ReceiveDamage", () => h.Patch(AccessTools.Method(typeof(Entity), nameof(Entity.ReceiveDamage)), prefix: M(nameof(ReceiveDamagePrefix))));
 
+            // Client GUI only, but patched on both sides: Apply runs once per process and the server may start first.
+            Try("GuiComposerHelpers.AddItemSlotGrid", () => h.Patch(HotbarBagSlot.TargetMethod(), postfix: new HarmonyMethod(typeof(HotbarBagSlot), nameof(HotbarBagSlot.AfterAddSlotGrid))));
+
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
 

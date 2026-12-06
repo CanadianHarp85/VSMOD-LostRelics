@@ -65,7 +65,6 @@ namespace LostRelics
         // Client: own jewelry inventory.
         public InventoryJewelry ClientInv;
         string clientLiftSignature = "";
-        HudLiftBag liftBagHud;
 
         public static bool Worn(Entity e, string flag)
         {
@@ -272,7 +271,7 @@ namespace LostRelics
             ClientInv.FromTreeAttributes(plr.Entity.WatchedAttributes.GetTreeAttribute(JewelryAttr));
             plr.InventoryManager.OpenInventory(ClientInv);
             plr.Entity.WatchedAttributes.RegisterModifiedListener(JewelryAttr, OnClientJewelryAttr);
-            liftBagHud ??= new HudLiftBag(capi, this);
+            HotbarBagSlot.Start(capi, this);
             clientLiftSignature = LiftSignature();
         }
 
@@ -281,6 +280,8 @@ namespace LostRelics
             var plr = capi.World.Player;
             if (ClientInv == null || plr?.Entity == null) return;
             ClientInv.FromTreeAttributes(plr.Entity.WatchedAttributes.GetTreeAttribute(JewelryAttr));
+            JewelryTab.RefreshIfNeeded();
+            HotbarBagSlot.Refresh();
             string sig = LiftSignature();
             if (sig != clientLiftSignature)
             {

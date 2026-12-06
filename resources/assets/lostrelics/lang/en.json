@@ -105,5 +105,10 @@
  "item-cloak-carrying": "Cape of Carrying",
  "item-cloak-sailing": "Cape of Sailing",
  "desc-cloak-carrying": "Adds an extra belt, gauntlet, circlet, necklace and ring slot, plus a 5th bag slot. Can't be worn with the Belt of Many Things, Circlet of Many Thoughts or Belt of Lifting.",
- "desc-cloak-sailing": "While sprinting, you run across water half a block above it."
+ "desc-cloak-sailing": "While sprinting, you run across water half a block above it.",
+ "lbl-ring": "Ring",
+ "lbl-gauntlet": "Gauntlet",
+ "lbl-necklace": "Necklace",
+ "lbl-circlet": "Circlet",
+ "lbl-belt": "Belt"
 }

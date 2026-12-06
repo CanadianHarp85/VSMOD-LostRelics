@@ -12,7 +12,7 @@ namespace LostRelics
         public ItemSlotJewelry(InventoryBase inv, string slotType) : base(inv)
         {
             SlotType = slotType;
-            BackgroundIcon = null;
+            BackgroundIcon = slotType == "liftbag" ? "basket" : null; // same icon as the vanilla bag slots
         }
 
         public override int MaxSlotStackSize => 1;
