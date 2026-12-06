@@ -133,7 +133,7 @@ namespace LostRelics
                 // Recharge: one minute of play per minute while worn.
                 var inv = LostRelicsMod.ServerInstance?.GetServerInv(p.PlayerUID);
                 if (inv == null) continue;
-                for (int i = 0; i < InventoryJewelry.LiftBagSlot; i++)
+                for (int i = 0; i < inv.Count; i++)
                 {
                     var slot = inv[i];
                     var st = slot.Itemstack;

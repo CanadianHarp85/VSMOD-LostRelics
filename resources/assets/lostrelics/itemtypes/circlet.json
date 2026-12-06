@@ -8,7 +8,8 @@
    "states": [
     "enoch",
     "awareness",
-    "minerology"
+    "minerology",
+    "manythoughts"
    ]
   }
  ],
@@ -41,6 +42,14 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-amber"
+   }
+  },
+  "*-manythoughts": {
+   "metal": {
+    "base": "lostrelics:item/metal-gold"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-rainbow"
    }
   }
  },

@@ -1,0 +1,137 @@
+{
+ "code": "cloak",
+ "class": "LostRelicsJewelry",
+ "maxstacksize": 1,
+ "variantgroups": [
+  {
+   "code": "type",
+   "states": [
+    "valkoyev",
+    "whimsy",
+    "dashing"
+   ]
+  }
+ ],
+ "attributes": {
+  "jewelrySlot": "cloak"
+ },
+ "shape": {
+  "base": "lostrelics:item/cloak"
+ },
+ "texturesByType": {
+  "*-valkoyev": {
+   "cloth": {
+    "base": "lostrelics:item/cloth-valkoyev"
+   },
+   "metal": {
+    "base": "lostrelics:item/metal-gold"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-white"
+   }
+  },
+  "*-whimsy": {
+   "cloth": {
+    "base": "lostrelics:item/cloth-whimsy"
+   },
+   "metal": {
+    "base": "lostrelics:item/metal-silver"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-rainbow"
+   }
+  },
+  "*-dashing": {
+   "cloth": {
+    "base": "lostrelics:item/cloth-dashing"
+   },
+   "metal": {
+    "base": "lostrelics:item/metal-gold"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-red"
+   }
+  }
+ },
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "almostmods": [
+   "*"
+  ]
+ },
+ "materialDensity": 2000,
+ "guiTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 145,
+   "y": -12,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.06,
+   "z": 0.5
+  },
+  "scale": 2.6
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 3
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.9,
+   "y": -0.1,
+   "z": -0.8
+  },
+  "rotation": {
+   "x": 0,
+   "y": -90,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.06,
+   "z": 0.5
+  },
+  "scale": 0.6
+ },
+ "fpHandTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0.1,
+   "z": 0
+  },
+  "rotation": {
+   "x": 30,
+   "y": -30,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.1,
+   "z": 0.5
+  },
+  "scale": 2.2
+ }
+}

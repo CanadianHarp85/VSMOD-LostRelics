@@ -9,7 +9,8 @@
     "lifting",
     "light",
     "bells",
-    "anchors"
+    "anchors",
+    "manythings"
    ]
   }
  ],
@@ -62,6 +63,17 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-aqua"
+   }
+  },
+  "*-manythings": {
+   "leather": {
+    "base": "lostrelics:item/leather"
+   },
+   "metal": {
+    "base": "lostrelics:item/metal-silver"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-rainbow"
    }
   }
  },

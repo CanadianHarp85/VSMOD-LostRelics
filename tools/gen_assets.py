@@ -220,3 +220,37 @@ def ember(im):
             r,g,b,a = im.getpixel((x,y))
             if (x*7 + y*3) % 11 == 0: im.putpixel((x,y),(255,170,60,255))
 tex('item/metal-hephaestus', (175,85,40), 14, ember)
+
+# ---------------------------------------------------------------- v1.2.0 additions
+def cloth(base, seed, stripe=None):
+    def pat(im):
+        for y in range(16):
+            for x in range(16):
+                r,g,b,a = im.getpixel((x,y)); k = 1.0 + (0.08 if x % 4 == 0 else 0) - (0.06 if y % 5 == 0 else 0)
+                im.putpixel((x,y),(min(255,int(r*k)),min(255,int(g*k)),min(255,int(b*k)),255))
+        if stripe:
+            d = ImageDraw.Draw(im); d.line([0,14,15,14], fill=stripe+(255,)); d.line([0,15,15,15], fill=stripe+(255,))
+    return pat
+tex('item/cloth-valkoyev', (230,232,236), 8, cloth(0,1,(200,170,60)))
+tex('item/cloth-whimsy', (120,190,200), 10, cloth(0,2,(240,200,230)))
+tex('item/cloth-dashing', (150,30,35), 10, cloth(0,3,(220,180,60)))
+tex('item/cover-bounding', (110,50,140), 10)
+tex('item/cover-warding', (40,110,170), 10)
+for n, c in {'skyblue':(110,200,240),'rainbow':(230,120,200)}.items():
+    def gem(im, c=c):
+        d = ImageDraw.Draw(im)
+        d.rectangle([0,0,15,15], fill=c+(255,))
+        d.line([1,1,6,6], fill=(255,255,255,255))
+    tex('item/gem-' + n, c, 0, gem)
+# cloak: folded cloth with a clasp
+shape('item/cloak', {'cloth': 'lostrelics:item/cloth-valkoyev', 'metal': 'lostrelics:item/metal-gold', 'gem': 'lostrelics:item/gem-white'}, [
+    box('fold1', [2,0,3],[14,1,13], '#cloth'), box('fold2', [3,1,4],[13,2,12], '#cloth'),
+    box('hood', [5,2,4],[11,3,7], '#cloth'),
+    box('clasp', [6.5,2,7.5],[9.5,3,9], '#metal'), box('gem', [7.25,2.6,7.75],[8.75,3.3,8.75], '#gem'),
+])
+# book: cover, pages, clasp gem
+shape('item/book', {'cover': 'lostrelics:item/cover-bounding', 'paper': 'lostrelics:item/parchment', 'gem': 'lostrelics:item/gem-violet', 'metal': 'lostrelics:item/metal-gold'}, [
+    box('back', [3,0,2],[13,0.75,14], '#cover'), box('pages', [3.5,0.75,2.5],[12.75,3.25,13.5], '#paper'),
+    box('front', [3,3.25,2],[13,4,14], '#cover'), box('spine', [2.5,0,2],[3,4,14], '#cover'),
+    box('gem', [7,4,7],[9,4.6,9], '#gem'), box('c1', [12,0.5,7],[13.5,3.5,9], '#metal'),
+])

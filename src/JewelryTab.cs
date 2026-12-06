@@ -46,12 +46,24 @@ namespace LostRelics
             compo.AddItemSlotGrid(inv, SendInvPacket, 4, new[] { 0, 1, 2, 3 }, ElementStdBounds.SlotGrid(EnumDialogArea.None, 0, y, 4, 1), "lrRings");
             y += slot + 14;
 
-            string[] keys = { "necklace", "circlet", "gauntlet", "belt" };
-            for (int i = 0; i < 4; i++)
+            string[] keys = { "necklace", "circlet", "gauntlet", "belt", "cloak" };
+            int[] ids = { 4, 5, 6, 7, InventoryJewelry.CloakSlot };
+            for (int i = 0; i < keys.Length; i++)
             {
                 double x = i * (slot + 22);
                 compo.AddStaticText(Lang.Get("lostrelics:slot-" + keys[i]), font, ElementBounds.Fixed(x, y, slot + 22, 20));
-                compo.AddItemSlotGrid(inv, SendInvPacket, 1, new[] { 4 + i }, ElementStdBounds.SlotGrid(EnumDialogArea.None, x, y + 22, 1, 1), "lr" + keys[i]);
+                compo.AddItemSlotGrid(inv, SendInvPacket, 1, new[] { ids[i] }, ElementStdBounds.SlotGrid(EnumDialogArea.None, x, y + 22, 1, 1), "lr" + keys[i]);
+            }
+            y += 22 + slot + 14;
+
+            // Extra slots from the Belt of Many Things (ring, gauntlet) and Circlet of Many Thoughts (ring, necklace)
+            compo.AddStaticText(Lang.Get("lostrelics:slot-manythings"), font, ElementBounds.Fixed(0, y, 2 * (slot + 22), 20));
+            compo.AddStaticText(Lang.Get("lostrelics:slot-manythoughts"), font, ElementBounds.Fixed(2 * (slot + 22), y, 3 * (slot + 22), 20));
+            int[] extra = { 10, 11, 12, 13 };
+            for (int i = 0; i < 4; i++)
+            {
+                double x = i * (slot + 22);
+                compo.AddItemSlotGrid(inv, SendInvPacket, 1, new[] { extra[i] }, ElementStdBounds.SlotGrid(EnumDialogArea.None, x, y + 22, 1, 1), "lrextra" + i);
             }
             y += 22 + slot + 14;
 

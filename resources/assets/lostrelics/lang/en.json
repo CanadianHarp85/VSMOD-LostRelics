@@ -83,5 +83,22 @@
  "reclamation-recharging": "Recharging: {0}h {1}m of play left",
  "reclamationpick-left": "Vanishes in {0} s",
  "item-hephaestushammer": "Hammer of Hephaestus Successor",
- "desc-hephaestushammer": "Works like a steel hammer and never breaks. Metal you hammer with it on the anvil keeps its heat."
+ "desc-hephaestushammer": "Works like a steel hammer and never breaks. Metal you hammer with it on the anvil keeps its heat.",
+ "slot-cloak": "Cloak",
+ "slot-manythings": "Belt of Many Things",
+ "slot-manythoughts": "Circlet of Many Thoughts",
+ "item-belt-manythings": "Belt of Many Things",
+ "item-circlet-manythoughts": "Circlet of Many Thoughts",
+ "item-cloak-valkoyev": "Cloak of Valkoyev",
+ "item-cloak-whimsy": "Cloak of Whimsy",
+ "item-cloak-dashing": "Cape of Dashing",
+ "item-book-bounding": "Book of Bounding",
+ "item-book-warding": "Book of Warding",
+ "desc-belt-manythings": "Adds an extra ring slot and an extra gauntlet slot.",
+ "desc-circlet-manythoughts": "Adds an extra necklace slot and an extra ring slot.",
+ "desc-cloak-valkoyev": "Sneak + jump to leap 4 blocks up and hang at the top for half a second.",
+ "desc-cloak-whimsy": "Spin around to slowly lift off the ground. You never take fall damage, and you fall slowly after dropping 20 blocks.",
+ "desc-cloak-dashing": "Double-tap forward to dash 6 blocks. Hits you land during a dash do double damage.",
+ "desc-book-bounding": "Right-click to bound 12 blocks up and 16 blocks forward, then bounce 3 blocks on landing with no fall damage. 2 second cooldown. Tiring, like sprinting.",
+ "desc-book-warding": "Hold right-click to ward: everything in front of you (4 blocks, centred 2 ahead) is pushed back and projectiles turn away, like a Temporal Field idol. You can't run or jump while warding."
 }

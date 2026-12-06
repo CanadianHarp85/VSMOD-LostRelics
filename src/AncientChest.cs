@@ -23,6 +23,7 @@ namespace LostRelics
             "gauntlet-fire", "belt-lifting", "belt-light",
             "necklace-respiration", "necklace-reclamation", "belt-bells", "belt-anchors",
             "circlet-enoch", "circlet-awareness", "circlet-minerology", "hephaestushammer",
+            "belt-manythings", "circlet-manythoughts", "cloak-valkoyev", "cloak-whimsy", "cloak-dashing", "book-bounding", "book-warding",
             "gliderframe", "magiccarpet",
             "scroll-everform", "scroll-avaloy", "scroll-valkoyev", "scroll-ascendance", "scroll-reconstruction",
             "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "ancienttablet",

@@ -40,11 +40,26 @@ jewelry('belt', 'belt', {
   "lifting": {"leather": {"base": "lostrelics:item/leather"}, "metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}},
   "light": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-white"}},
   "bells": {"leather": {"base": "lostrelics:item/leather"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-ochre"}},
-  "anchors": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-iron"}, "gem": {"base": "lostrelics:item/gem-aqua"}}})
+  "anchors": {"leather": {"base": "lostrelics:item/leather-dark"}, "metal": {"base": "lostrelics:item/metal-iron"}, "gem": {"base": "lostrelics:item/gem-aqua"}},
+  "manythings": {"leather": {"base": "lostrelics:item/leather"}, "metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-rainbow"}}})
+jewelry('cloak', 'cloak', {
+  "valkoyev": {"cloth": {"base": "lostrelics:item/cloth-valkoyev"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-white"}},
+  "whimsy": {"cloth": {"base": "lostrelics:item/cloth-whimsy"}, "metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-rainbow"}},
+  "dashing": {"cloth": {"base": "lostrelics:item/cloth-dashing"}, "metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-red"}}})
+books = {"bounding": {"cover": {"base": "lostrelics:item/cover-bounding"}, "gem": {"base": "lostrelics:item/gem-violet"}},
+         "warding": {"cover": {"base": "lostrelics:item/cover-warding"}, "gem": {"base": "lostrelics:item/gem-skyblue"}}}
+W('itemtypes/book.json', {
+  "code": "book", "class": "LostRelicsBook", "maxstacksize": 1,
+  "variantgroups": [{"code": "type", "states": list(books.keys())}],
+  "shape": {"base": "lostrelics:item/book"},
+  "texturesByType": {f"*-{k}": v for k, v in books.items()},
+  "creativeinventory": CREATIVE, "materialDensity": 600,
+  **FLAT})
 jewelry('circlet', 'circlet', {
   "enoch": {"metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-drift"}},
   "awareness": {"metal": {"base": "lostrelics:item/metal-silver"}, "gem": {"base": "lostrelics:item/gem-red"}},
-  "minerology": {"metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}}})
+  "minerology": {"metal": {"base": "lostrelics:item/metal-bronze"}, "gem": {"base": "lostrelics:item/gem-amber"}},
+  "manythoughts": {"metal": {"base": "lostrelics:item/metal-gold"}, "gem": {"base": "lostrelics:item/gem-rainbow"}}})
 
 # Necklace of Reclamation's temporary pickaxe: steel-grade, vanishes after 90 s, never in creative tabs
 W('itemtypes/reclamationpick.json', {

@@ -5,12 +5,14 @@ and relics are found nowhere else:
 
 - **Rings:** Aqueri, Riftwalker, Impact
 - **Necklaces:** Fortuna, Animalism, Procurement, Skulls, Respiration, Reclamation
-- **Circlets:** Enoch, Awareness, Minerology
+- **Circlets:** Enoch, Awareness, Minerology, Many Thoughts
 - **Gauntlet of Fire**
-- **Belts:** Lifting, Light, Bells, Anchors
+- **Belts:** Lifting, Light, Bells, Anchors, Many Things
+- **Cloaks:** Valkoyev, Whimsy, Dashing (new cloak slot)
+- **Books:** Bounding, Warding
 - **Scrolls:** Everform, Avaloy, Valkoyev, Ascendance, Reconstruction
 - **Effigies:** Drifter, Valkoyev, Seraph
-- Ancient Tablet, Glider Frame, Magic Carpet
+- Ancient Tablet, Glider Frame, Magic Carpet, Hammer of Hephaestus Successor, temporal gears
 
 Jewelry is worn in the new "Relics" tab of the character dialog. All items are in the shared "AlmostMods" creative tab.
 

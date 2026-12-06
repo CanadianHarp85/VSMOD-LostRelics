@@ -105,6 +105,8 @@ namespace LostRelics
 
             Try("BlockEntityAnvil.OnUseOver", () => h.Patch(AccessTools.Method(typeof(BlockEntityAnvil), "OnUseOver", new[] { typeof(IPlayer), typeof(Vec3i), typeof(BlockSelection) }), prefix: M(nameof(AnvilUsePrefix))));
 
+            Try("Entity.ReceiveDamage", () => h.Patch(AccessTools.Method(typeof(Entity), nameof(Entity.ReceiveDamage)), prefix: M(nameof(ReceiveDamagePrefix))));
+
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
 
@@ -209,10 +211,13 @@ namespace LostRelics
         // ---------------------------------------------------------------- Belt of Light
 
         static readonly byte[] whiteLight = { 0, 0, 14 };
+        static readonly byte[] wardLight = { 36, 4, 14 }; // sky blue, like the Temporal Field idols
 
         static void LightHsvPostfix(EntityPlayer __instance, ref byte[] __result)
         {
-            if (__instance?.WatchedAttributes == null || !LostRelicsMod.Worn(__instance, "light")) return;
+            if (__instance?.WatchedAttributes == null) return;
+            if (Warding.IsWarding(__instance)) { __result = wardLight; return; }
+            if (!LostRelicsMod.Worn(__instance, "light")) return;
             if (__result == null || __result[2] < whiteLight[2]) __result = whiteLight;
         }
 
@@ -373,6 +378,15 @@ namespace LostRelics
         static void AnvilUsePrefix(BlockEntityAnvil __instance, IPlayer byPlayer)
         {
             try { Hephaestus.BeforeAnvilUse(__instance, byPlayer, anvilWork?.GetValue(__instance) as ItemStack); } catch { }
+        }
+    
+        // ---------------------------------------------------------------- Cape of Dashing
+
+        static void ReceiveDamagePrefix(Entity __instance, DamageSource damageSource, ref float damage)
+        {
+            if (damageSource == null || damage <= 0) return;
+            var by = damageSource.GetCauseEntity();
+            if (by is EntityPlayer && by != __instance && Cloaks.Dashing(by)) damage *= 2;
         }
     }
 }

@@ -38,6 +38,11 @@ namespace LostRelics
             { "circlet-enoch", "enoch" },
             { "circlet-awareness", "awareness" },
             { "circlet-minerology", "minerology" },
+            { "belt-manythings", "manythings" },
+            { "circlet-manythoughts", "manythoughts" },
+            { "cloak-valkoyev", "valkoyevcloak" },
+            { "cloak-whimsy", "whimsy" },
+            { "cloak-dashing", "dashing" },
         };
 
         static readonly string[] FortunaStats = { "animalLootDropRate", "forageDropRate", "oreDropRate", "wildCropDropRate", "vesselContentsDropRate" };
@@ -73,6 +78,7 @@ namespace LostRelics
             api.RegisterItemClass("LostRelicsGliderFrame", typeof(ItemGliderFrame));
             api.RegisterItemClass("LostRelicsTempPick", typeof(ItemTempPickaxe));
             api.RegisterItemClass("LostRelicsHephaestusHammer", typeof(ItemHephaestusHammer));
+            api.RegisterItemClass("LostRelicsBook", typeof(ItemRelicBook));
             api.RegisterBlockEntityClass("LostRelicsAncientChest", typeof(BlockEntityAncientChest));
             api.RegisterBlockEntityClass("LostRelicsEffigy", typeof(BlockEntityEffigy));
             api.RegisterBlockEntityClass("LostRelicsTablet", typeof(BlockEntityAncientTablet));
@@ -106,6 +112,8 @@ namespace LostRelics
             Animalism.StartServer(api);
             Reclamation.StartServer(api);
             Minerology.StartServer(api);
+            Warding.StartServer(api);
+            Cloaks.StartServer(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -228,6 +236,7 @@ namespace LostRelics
                 if (sapi.World.ElapsedMilliseconds < until) return 0;
                 NoFallUntil.Remove(ent.EntityId);
             }
+            if (src.Source == EnumDamageSource.Fall && Worn(ent, "whimsy")) return 0;
             if (src.Source == EnumDamageSource.Fall && Worn(ent, "anchors") && (ent.FeetInLiquid || ent.Swimming || ent.Swimming)) return 0;
             if (src.Type == EnumDamageType.Fire && Worn(ent, "fire")) dmg *= 0.9f;
             return dmg;
