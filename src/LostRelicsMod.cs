@@ -75,7 +75,11 @@ namespace LostRelics
         {
             Api = api;
             api.RegisterItemClass("LostRelicsJewelry", typeof(ItemJewelry));
+            api.RegisterItemClass("LostRelicsCarpetItem", typeof(ItemMagicCarpet));
             api.RegisterItemClass("LostRelicsScroll", typeof(ItemRelicScroll));
+            api.RegisterItemClass("LostRelicsSpellbinding", typeof(ItemSpellbinding));
+            api.RegisterBlockClass("LostRelicsGenieLamp", typeof(BlockGenieLamp));
+            api.RegisterBlockEntityClass("LostRelicsGenieLamp", typeof(BEGenieLamp));
             api.RegisterItemClass("LostRelicsGliderFrame", typeof(ItemGliderFrame));
             api.RegisterItemClass("LostRelicsTempPick", typeof(ItemTempPickaxe));
             api.RegisterItemClass("LostRelicsHephaestusHammer", typeof(ItemHephaestusHammer));
@@ -105,6 +109,7 @@ namespace LostRelics
 
         public override void StartServerSide(ICoreServerAPI api)
         {
+            Smiting.StartServer(api);
             sapi = api;
             ServerInstance = this;
             api.Event.PlayerJoin += OnPlayerJoin;
@@ -261,6 +266,7 @@ namespace LostRelics
 
         public override void StartClientSide(ICoreClientAPI api)
         {
+            Smiting.StartClient(api);
             capi = api;
             ClientInstance = this;
             api.Event.LevelFinalize += OnClientLevelFinalize;

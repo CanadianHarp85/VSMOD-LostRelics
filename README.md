@@ -32,3 +32,19 @@ credit SniperGecko for the idea and publicly state the mod was built in whole or
 - `tools/gen_assets.py` and `tools/gen_json.py` generate textures, shapes and JSON into `resources/`.
 - `dotnet build -c Release -p:VSDir=<path to Vintagestory install>` then zip `LostRelics.dll` + `resources/*` + `LICENSE` (as LICENSE.txt).
 - Older versions are kept in `releases/`.
+
+## 1.5.0 development build
+
+- **Scroll of Smiting** channels three lightning strikes. It never uses the server weather system to ignite blocks or creatures.
+- **Book of Spellbinding** binds a blank book and eight matching scrolls. Everform is excluded. The bound book casts without being consumed.
+- **Genie's Lamps** take two flowers in either order. Light both lamps on the same channel, then use a Magic Carpet on either to fly to the other. Sneak-right-click with an empty hand to extinguish, then again to recover the flowers. Carpet routes stay within a single dimension.
+- **Magic Carpet** uses W/S to move, A/D to turn, two quick presses of W to boost, and two quick presses of sneak to dismount.
+
+Build with the .NET 10 SDK and a local Vintage Story 1.22.7 install:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1
+```
+
+Pass `-VSDir "C:\path\to\Vintagestory"` if the game is not installed in the default AppData location.
+The ZIP is written to `releases/` without copying anything into your Mods folder.

@@ -1,0 +1,112 @@
+[
+ {
+  "ingredientPattern": "SSS,SBS,SSS",
+  "width": 3,
+  "height": 3,
+  "ingredients": {
+   "S": {
+    "type": "item",
+    "code": "lostrelics:scroll-avaloy"
+   },
+   "B": {
+    "type": "item",
+    "code": "lostrelics:book-spellbinding"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:book-spellbinding",
+   "attributes": {
+    "boundScroll": "avaloy"
+   }
+  }
+ },
+ {
+  "ingredientPattern": "SSS,SBS,SSS",
+  "width": 3,
+  "height": 3,
+  "ingredients": {
+   "S": {
+    "type": "item",
+    "code": "lostrelics:scroll-valkoyev"
+   },
+   "B": {
+    "type": "item",
+    "code": "lostrelics:book-spellbinding"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:book-spellbinding",
+   "attributes": {
+    "boundScroll": "valkoyev"
+   }
+  }
+ },
+ {
+  "ingredientPattern": "SSS,SBS,SSS",
+  "width": 3,
+  "height": 3,
+  "ingredients": {
+   "S": {
+    "type": "item",
+    "code": "lostrelics:scroll-ascendance"
+   },
+   "B": {
+    "type": "item",
+    "code": "lostrelics:book-spellbinding"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:book-spellbinding",
+   "attributes": {
+    "boundScroll": "ascendance"
+   }
+  }
+ },
+ {
+  "ingredientPattern": "SSS,SBS,SSS",
+  "width": 3,
+  "height": 3,
+  "ingredients": {
+   "S": {
+    "type": "item",
+    "code": "lostrelics:scroll-reconstruction"
+   },
+   "B": {
+    "type": "item",
+    "code": "lostrelics:book-spellbinding"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:book-spellbinding",
+   "attributes": {
+    "boundScroll": "reconstruction"
+   }
+  }
+ },
+ {
+  "ingredientPattern": "SSS,SBS,SSS",
+  "width": 3,
+  "height": 3,
+  "ingredients": {
+   "S": {
+    "type": "item",
+    "code": "lostrelics:scroll-smiting"
+   },
+   "B": {
+    "type": "item",
+    "code": "lostrelics:book-spellbinding"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:book-spellbinding",
+   "attributes": {
+    "boundScroll": "smiting"
+   }
+  }
+ }
+]

@@ -1,0 +1,63 @@
+{
+ "class": "LostRelicsGenieLamp",
+ "entityClass": "LostRelicsGenieLamp",
+ "blockmaterial": "Metal",
+ "lightAbsorption": 0,
+ "sideSolid": {
+  "all": false
+ },
+ "sideOpaque": {
+  "all": false
+ },
+ "replaceable": 100,
+ "resistance": 1,
+ "collisionbox": {
+  "x1": 0.18,
+  "y1": 0,
+  "z1": 0.24,
+  "x2": 0.82,
+  "y2": 0.43,
+  "z2": 0.76
+ },
+ "selectionbox": {
+  "x1": 0.08,
+  "y1": 0,
+  "z1": 0.24,
+  "x2": 0.96,
+  "y2": 0.63,
+  "z2": 0.76
+ },
+ "sounds": {
+  "place": "game:player/build"
+ },
+ "rainPermeable": true,
+ "heldRightReadyAnimation": "holdinglanternrighthand",
+ "guiTransform": {
+  "scale": 2.4,
+  "origin": {
+   "x": 0.5,
+   "y": 0.2,
+   "z": 0.5
+  },
+  "rotation": {
+   "x": 22,
+   "y": 35,
+   "z": 0
+  }
+ },
+ "groundTransform": {
+  "scale": 1.4
+ },
+ "code": "genielamp",
+ "shape": {
+  "base": "lostrelics:block/genielamp"
+ },
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "almostmods": [
+   "*"
+  ]
+ }
+}

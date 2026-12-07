@@ -1,0 +1,24 @@
+{
+ "ingredientPattern": "_F_,BQB,_B_",
+ "width": 3,
+ "height": 3,
+ "ingredients": {
+  "F": {
+   "type": "block",
+   "code": "game:flower-*"
+  },
+  "B": {
+   "type": "item",
+   "code": "game:metalplate-brass"
+  },
+  "Q": {
+   "type": "item",
+   "code": "game:clearquartz"
+  }
+ },
+ "output": {
+  "type": "block",
+  "code": "lostrelics:genielamp",
+  "quantity": 2
+ }
+}

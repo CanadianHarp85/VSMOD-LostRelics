@@ -28,17 +28,17 @@
   "passivephysicsmultibox": {
    "collisionBoxes": [
     {
-     "x1": -0.6,
+     "x1": -0.45,
      "y1": 0,
-     "z1": -0.45,
-     "x2": 0.6,
+     "z1": -0.6,
+     "x2": 0.45,
      "y2": 0.1,
-     "z2": 0.45
+     "z2": 0.6
     }
    ],
    "groundDragFactor": 1,
    "airDragFallingFactor": 0.5,
-   "gravityFactor": 0.0
+   "gravityFactor": 0
   },
   "creaturecarrier": {
    "seats": [

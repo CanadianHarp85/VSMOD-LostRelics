@@ -1,6 +1,6 @@
 {
  "code": "magiccarpet",
- "class": "ItemBoat",
+ "class": "LostRelicsCarpetItem",
  "maxstacksize": 1,
  "shape": {
   "base": "lostrelics:item/magiccarpet"

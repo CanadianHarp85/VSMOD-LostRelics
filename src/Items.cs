@@ -28,7 +28,13 @@ namespace LostRelics
     {
         const float UseTime = 1f;
 
-        string Kind => Variant["type"] ?? Code.Path.Replace("scroll-", "");
+        protected virtual string KindFor(ItemStack stack) => Variant["type"] ?? Code.Path.Replace("scroll-", "");
+        protected virtual bool Reusable => false;
+        protected virtual int CooldownMs => 0;
+        const string LastCast = "lostrelics:spellbindingLastCast";
+        bool Ready(EntityAgent player) => !Reusable || CooldownMs <= 0 ||
+            player.World.ElapsedMilliseconds >= player.WatchedAttributes.GetLong(LastCast) + CooldownMs;
+        static bool Castable(string kind) => kind != null && kind != "everform";
 
         public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
         {
@@ -38,7 +44,7 @@ namespace LostRelics
 
         public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
         {
-            if (Kind == "everform" || !firstEvent || !(byEntity is EntityPlayer))
+            if (!Castable(KindFor(slot.Itemstack)) || !Ready(byEntity) || !firstEvent || !(byEntity is EntityPlayer))
             {
                 base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
                 return;
@@ -52,42 +58,57 @@ namespace LostRelics
 
         public override bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
         {
-            if (Kind == "everform") return false;
+            string kind = KindFor(slot.Itemstack);
+            if (!Castable(kind)) return false;
             if (api.Side == EnumAppSide.Client && api.World.Rand.NextDouble() < 0.5)
             {
-                Fx.Sparkle(api.World, byEntity.Pos.XYZ.Add(0, 1, 0), ColorFor(Kind), 3, 0.6f);
+                Fx.Sparkle(api.World, byEntity.Pos.XYZ.Add(0, 1, 0), ColorFor(kind), 3, 0.6f);
             }
             return secondsUsed < UseTime;
         }
 
         public override void OnHeldInteractStop(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
         {
-            if (Kind == "everform" || secondsUsed < UseTime - 0.05f) return;
+            string kind = KindFor(slot.Itemstack);
+            if (!Castable(kind) || !Ready(byEntity) || secondsUsed < UseTime - 0.05f) return;
             var eplr = byEntity as EntityPlayer;
             if (eplr == null) return;
 
             if (api.Side == EnumAppSide.Client)
             {
-                if (Kind == "ascendance") ClientEffects.Launch(25);
+                if (kind == "ascendance") ClientEffects.Launch(25);
                 return;
             }
 
-            var sapi = (ICoreServerAPI)api;
             var splr = eplr.Player as IServerPlayer;
-            bool used = true;
-            switch (Kind)
+            if (splr == null || !Cast((ICoreServerAPI)api, eplr, splr, kind, Reusable)) return;
+            if (Reusable && CooldownMs > 0) eplr.WatchedAttributes.SetLong(LastCast, api.World.ElapsedMilliseconds);
+            if (!Reusable && splr.WorldData.CurrentGameMode != EnumGameMode.Creative)
+            {
+                slot.TakeOut(1);
+                slot.MarkDirty();
+            }
+        }
+
+        public static bool Cast(ICoreServerAPI api, EntityPlayer eplr, IServerPlayer splr, string kind, bool reusable)
+        {
+            switch (kind)
             {
                 case "avaloy":
                     var spawn = splr?.GetSpawnPosition(false);
-                    if (spawn == null) { used = false; break; }
-                    Fx.Burst(api.World, eplr.Pos.XYZ.Add(0, 1, 0), ColorFor(Kind), 40);
+                    if (spawn == null) return false;
+                    Fx.Burst(api.World, eplr.Pos.XYZ.Add(0, 1, 0), ColorFor(kind), 40);
                     api.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), eplr, null, true, 24, 0.8f);
                     eplr.TeleportToDouble(spawn.X, spawn.Y, spawn.Z);
                     break;
 
                 case "valkoyev":
                     // With Stand Resolute installed, the scroll calls a Valkoyev to fight beside you for 3 minutes.
-                    if (ResoluteCompat.Enabled(api) && ResoluteCompat.Summon(eplr)) break;
+                    if (ResoluteCompat.Enabled(api))
+                    {
+                        if (reusable && ResoluteCompat.HasBookSummon(eplr)) return false;
+                        if (ResoluteCompat.Summon(eplr, reusable)) break;
+                    }
                     int hits = 0;
                     var center = eplr.Pos.XYZ;
                     foreach (var e in api.World.GetEntitiesAround(center, 10, 10, IsRustCreature))
@@ -101,35 +122,29 @@ namespace LostRelics
                             Type = EnumDamageType.Injury,
                             DamageTier = 3
                         }, 15f);
-                        Fx.Burst(api.World, e.Pos.XYZ.Add(0, 1, 0), ColorFor(Kind), 20);
+                        Fx.Burst(api.World, e.Pos.XYZ.Add(0, 1, 0), ColorFor(kind), 20);
                         hits++;
                     }
-                    Fx.Ring(api.World, center.Add(0, 0.2, 0), 10, ColorFor(Kind));
+                    Fx.Ring(api.World, center.Add(0, 0.2, 0), 10, ColorFor(kind));
                     api.World.PlaySoundAt(new AssetLocation("game:sounds/effect/swoosh"), eplr, null, true, 32, 1f);
                     break;
 
                 case "ascendance":
                     LostRelicsMod.ServerInstance.NoFallUntil[eplr.EntityId] = api.World.ElapsedMilliseconds + 20000;
-                    Fx.Burst(api.World, eplr.Pos.XYZ, ColorFor(Kind), 30);
+                    Fx.Burst(api.World, eplr.Pos.XYZ, ColorFor(kind), 30);
                     api.World.PlaySoundAt(new AssetLocation("game:sounds/effect/swoosh"), eplr, null, true, 24, 1f);
                     break;
 
                 case "reconstruction":
                     int repaired = Reconstruct(api.World, eplr.Pos.AsBlockPos, 10);
-                    Fx.Ring(api.World, eplr.Pos.XYZ.Add(0, 0.2, 0), 10, ColorFor(Kind));
+                    Fx.Ring(api.World, eplr.Pos.XYZ.Add(0, 0.2, 0), 10, ColorFor(kind));
                     splr?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(splr.LanguageCode, "lostrelics:reconstruct-done", repaired), EnumChatType.Notification);
                     break;
 
-                default:
-                    used = false;
-                    break;
+                case "smiting": return Smiting.Cast(api, eplr, splr);
+                default: return false;
             }
-
-            if (used && splr != null && splr.WorldData.CurrentGameMode != EnumGameMode.Creative)
-            {
-                slot.TakeOut(1);
-                slot.MarkDirty();
-            }
+            return true;
         }
 
         public static bool IsRustCreature(Entity e)
@@ -166,6 +181,7 @@ namespace LostRelics
         {
             switch (kind)
             {
+                case "smiting": return ColorUtil.ToRgba(255, 165, 190, 255);
                 case "avaloy": return ColorUtil.ToRgba(255, 120, 200, 255);
                 case "valkoyev": return ColorUtil.ToRgba(255, 255, 70, 50);
                 case "ascendance": return ColorUtil.ToRgba(255, 255, 240, 170);
@@ -176,7 +192,7 @@ namespace LostRelics
 
         public override WorldInteraction[] GetHeldInteractionHelp(ItemSlot inSlot)
         {
-            if (Kind == "everform") return base.GetHeldInteractionHelp(inSlot);
+            if (!Castable(KindFor(inSlot.Itemstack))) return base.GetHeldInteractionHelp(inSlot);
             return new[] { new WorldInteraction { ActionLangCode = "lostrelics:heldhelp-readscroll", MouseButton = EnumMouseButton.Right } };
         }
     }

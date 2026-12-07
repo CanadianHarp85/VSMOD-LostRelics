@@ -27,7 +27,7 @@ namespace LostRelics
             "circlet-enoch", "circlet-awareness", "circlet-minerology", "hephaestushammer",
             "belt-manythings", "circlet-manythoughts", "cloak-valkoyev", "cloak-whimsy", "cloak-dashing", "cloak-carrying", "cloak-sailing", "book-bounding", "book-soaring", "book-rigidity", "book-warding",
             "gliderframe", "magiccarpet",
-            "scroll-everform", "scroll-avaloy", "scroll-valkoyev", "scroll-ascendance", "scroll-reconstruction",
+            "scroll-everform", "scroll-avaloy", "scroll-valkoyev", "scroll-ascendance", "scroll-reconstruction", "scroll-smiting", "book-spellbinding",
             "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "ancienttablet",
             "game:gear-temporal"
         };

@@ -129,5 +129,22 @@
  "ritual-already": "This altar already burns red.",
  "ritual-charged": "The beacon drinks the tome and glows a deep red. Slay two Valkoyev near it.",
  "ritual-first": "The first Valkoyev falls. Your stability collapses.",
- "ritual-echo": "The sky splits. A Thunderlord Echo has answered the ritual."
+ "ritual-echo": "The sky splits. A Thunderlord Echo has answered the ritual.",
+ "item-scroll-smiting": "Scroll of Smiting",
+ "desc-scroll-smiting": "Channel for one second to call three lightning strikes. They do not start fires.",
+ "item-book-spellbinding": "Book of Spellbinding",
+ "desc-book-spellbinding": "Bind a blank book with eight matching spell scrolls. Hold right-click to cast the bound spell without consuming the book.",
+ "spellbinding-bound": "Book of Spellbinding ({0})",
+ "block-genielamp": "Genie’s Lamp",
+ "block-genielamp-lit": "Genie’s Lamp (Lit)",
+ "desc-genielamp": "Load two flowers to set a channel, then light the lamp. Matched lamps can link a Magic Carpet.",
+ "desc-genielamp-lit": "A lit Genie’s Lamp. Use a Magic Carpet on it when a matching lamp is lit.",
+ "lamp-third": "Two lamps are already lit on that flower channel.",
+ "lamp-no-pair": "There is no active matching lamp in this dimension.",
+ "lamp-fuel": "Flowers: {0}/2",
+ "spellbinding-kind-avaloy": "Avaloy",
+ "spellbinding-kind-valkoyev": "Valkoyev",
+ "spellbinding-kind-ascendance": "Ascendance",
+ "spellbinding-kind-reconstruction": "Reconstruction",
+ "spellbinding-kind-smiting": "Smiting"
 }

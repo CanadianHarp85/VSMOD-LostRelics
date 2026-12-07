@@ -10,7 +10,8 @@
     "avaloy",
     "valkoyev",
     "ascendance",
-    "reconstruction"
+    "reconstruction",
+    "smiting"
    ]
   }
  ],
@@ -41,6 +42,11 @@
   "*-reconstruction": {
    "seal": {
     "base": "lostrelics:item/seal-reconstruction"
+   }
+  },
+  "*-smiting": {
+   "seal": {
+    "base": "lostrelics:item/seal-smiting"
    }
   }
  },

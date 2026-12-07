@@ -1,0 +1,97 @@
+{
+ "code": "book-spellbinding",
+ "class": "LostRelicsSpellbinding",
+ "maxstacksize": 1,
+ "shape": {
+  "base": "lostrelics:item/book"
+ },
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "almostmods": [
+   "*"
+  ]
+ },
+ "materialDensity": 600,
+ "guiTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 145,
+   "y": -12,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.06,
+   "z": 0.5
+  },
+  "scale": 2.6
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 3
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.9,
+   "y": -0.1,
+   "z": -0.8
+  },
+  "rotation": {
+   "x": 0,
+   "y": -90,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.06,
+   "z": 0.5
+  },
+  "scale": 0.6
+ },
+ "fpHandTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0.1,
+   "z": 0
+  },
+  "rotation": {
+   "x": 30,
+   "y": -30,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.1,
+   "z": 0.5
+  },
+  "scale": 2.2
+ },
+ "textures": {
+  "cover": {
+   "base": "lostrelics:item/cover-spellbinding"
+  },
+  "gem": {
+   "base": "lostrelics:item/seal-smiting"
+  }
+ }
+}

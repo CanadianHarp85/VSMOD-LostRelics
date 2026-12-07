@@ -69,7 +69,17 @@ namespace LostRelics
             if (reason == EnumDespawnReason.Death && IsSummoned(__instance)) reason = EnumDespawnReason.Expire;
         }
 
-        public static bool Summon(EntityPlayer byPlayer)
+        const string BookSummonUntil = "lostrelics:bookSummonUntil";
+        const string BookSummonId = "lostrelics:bookSummonId";
+
+        public static bool HasBookSummon(EntityPlayer player)
+        {
+            if (player.WatchedAttributes.GetLong(BookSummonUntil) <= Reclamation.NowMs) return false;
+            var existing = player.World.GetEntityById(player.WatchedAttributes.GetLong(BookSummonId));
+            return existing == null || existing.Alive;
+        }
+
+        public static bool Summon(EntityPlayer byPlayer, bool fromBook = false)
         {
             var world = byPlayer.World;
             var type = world.GetEntityType(ValkoyevCode);
@@ -80,7 +90,13 @@ namespace LostRelics
             e.Pos.SetPos(at.X + Math.Cos(a) * 2, at.Y + 0.5, at.Z + Math.Sin(a) * 2);
             e.Pos.Yaw = byPlayer.Pos.Yaw;
             e.WatchedAttributes.SetLong(SummonAttr, Reclamation.NowMs + SummonMs);
+            e.Pos.Dimension = byPlayer.Pos.Dimension;
             world.SpawnEntity(e);
+            if (fromBook)
+            {
+                byPlayer.WatchedAttributes.SetLong(BookSummonId, e.EntityId);
+                byPlayer.WatchedAttributes.SetLong(BookSummonUntil, e.WatchedAttributes.GetLong(SummonAttr));
+            }
             world.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), e, null, false, 32, 0.6f);
             Fx.Burst(world, e.Pos.XYZ.Add(0, 1, 0), ColorUtil.ToRgba(230, 255, 236, 150), 40);
             return true;
