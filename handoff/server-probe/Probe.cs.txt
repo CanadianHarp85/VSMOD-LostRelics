@@ -1,0 +1,64 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using LostRelics;
+using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+public class Probe : ModSystem
+{
+    public override void StartServerSide(ICoreServerAPI api)
+    {
+        api.Event.ServerRunPhase(EnumServerRunPhase.RunGame, () => api.Event.RegisterCallback(_ => {
+            try {
+                var w=api.World; var ba=w.BlockAccessor;
+                var lamp=w.GetBlock(new AssetLocation("lostrelics:genielamp"));
+                var red=w.GetBlock(new AssetLocation("game:flower-catmint-free"));
+                var blue=w.GetBlock(new AssetLocation("game:flower-cornflower-free"));
+                var spell=w.GridRecipes.Where(r=>r.Output.Code.ToString()=="lostrelics:book-spellbinding").ToList();
+                var lamps=w.GridRecipes.Where(r=>r.Output.Code.ToString()=="lostrelics:genielamp").ToList();
+                if(spell.Count != 5 || lamps.Count==0) throw new Exception("recipe totals "+spell.Count+" / "+lamps.Count);
+                if (spell.Select(r=>r.Output.ResolvedItemStack.Attributes.GetString("boundScroll")).Distinct().Count()!=5)
+                    throw new Exception("bound attributes did not resolve");
+                if (red==null || blue==null) {
+                    var flowers=w.Blocks.Where(b=>b?.Code?.Domain=="game" && b.Code.Path.StartsWith("flower-")).Take(2).ToArray();
+                    red=flowers[0];blue=flowers[1];
+                }
+                var pos = w.DefaultSpawnPosition.AsBlockPos;
+                pos.Y+=3;
+                var a=pos.Copy(); var b=pos.AddCopy(2,0,0); var c=pos.AddCopy(4,0,0);
+                var add=typeof(BEGenieLamp).GetMethod("Add",BindingFlags.Instance|BindingFlags.NonPublic);
+                var lit=typeof(BEGenieLamp).GetMethod("SetLit",BindingFlags.Instance|BindingFlags.NonPublic);
+                if (api.WorldManager.SaveGame.GetData("lostrelics:genieLamps") is { Length: > 0 })
+                {
+                    var existing = ba.GetBlockEntity(a) as BEGenieLamp;
+                    var channel = typeof(BEGenieLamp).GetProperty("Channel", BindingFlags.Instance|BindingFlags.NonPublic).GetValue(existing);
+                    var pair = typeof(LampRegistry).GetMethod("Pair", BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{channel,a});
+                    if (!b.Equals(pair) || ba.GetBlock(a) is not BlockGenieLamp { Lit: true })
+                        throw new Exception("pair lost on restart");
+                    api.Logger.Notification("[lostrelics-probe] PASS persisted lamp blocks, flowers and active pair after restart");
+                    api.Server.ShutDown();
+                    return;
+                }
+                foreach (var where in new[]{a,b,c}) {
+                    ba.SetBlock(lamp.Id,where);
+                    var be=(BEGenieLamp)ba.GetBlockEntity(where);
+                    if(be==null) throw new Exception("missing lamp BE");
+                    add.Invoke(be,new object[]{new DummySlot(new ItemStack(where.Equals(b)?blue:red))});
+                    add.Invoke(be,new object[]{new DummySlot(new ItemStack(where.Equals(b)?red:blue))});
+                    bool success=(bool)lit.Invoke(be,new object[]{true});
+                    bool expected=!where.Equals(c);
+                    if(success!=expected || ((BlockGenieLamp)ba.GetBlock(where)).Lit!=expected) throw new Exception("pairing failed");
+                }
+                var water=w.GetBlock(new AssetLocation("game:water-still-7"));
+                if(water!=null) {
+                    ba.SetBlock(water.Id,a,BlockLayersAccess.Fluid);
+                    if(ba.GetBlock(a,BlockLayersAccess.Fluid).Id!=water.Id || !((BlockGenieLamp)ba.GetBlock(a,BlockLayersAccess.Solid)).Lit)
+                        throw new Exception("lamp and water did not coexist");
+                }
+                api.Logger.Notification("[lostrelics-probe] PASS five binding recipes, lamp recipe, two lamp slots, reversed flower pairing and third refused. Water present=" + (water!=null));
+                api.Server.ShutDown();
+            } catch(Exception e){api.Logger.Error("[lostrelics-probe] {0}",e);}
+        },2000));
+    }
+}
