@@ -171,6 +171,7 @@ namespace LostRelics
             var echo = sapi.World.ClassRegistry.CreateEntity(type);
             echo.Pos.SetPos(spike.X + 0.5 + 12, spike.Y, spike.Z + 0.5);
             echo.Pos.Yaw = (float)Math.Atan2(-12, 0);
+            echo.WatchedAttributes.SetString(EntityThunderlordEcho.RitualistAttr, killer.PlayerUID);
             sapi.World.SpawnEntity(echo);
             foreach (IServerPlayer p in sapi.World.AllOnlinePlayers)
             {
@@ -182,7 +183,7 @@ namespace LostRelics
 
     /// <summary>
     /// Thunderlord Echo: a fragment of the Thunderlord, 6x the lore model (~34 blocks tall), 2000 health,
-    /// tier 9 stomps. While it lives, drifters near it burst into flame and Valkoyev drop to one knee.
+    /// tier 9 stomps. While it lives, drifters near it burst into flame and Valkoyev attack it; once it falls they turn on the ritualist.
     /// </summary>
     public class EntityThunderlordEcho : EntityAgent
     {
@@ -193,6 +194,13 @@ namespace LostRelics
         bool walking;
 
         public static readonly HashSet<long> Kneeling = new HashSet<long>();
+        public const string RitualistAttr = "lostrelics:ritualist";
+        // Read by Stand Resolute's Valkoyev: attack this entity id until this World.ElapsedMilliseconds.
+        public const string ForceTargetAttr = "standresolute-forcetarget", ForceUntilAttr = "standresolute-forceuntil";
+        const double ValkoyevCallRange = 96;
+        const int BetrayalDelayMs = 6000;
+        const long BetrayalDurationMs = 10 * 60 * 1000;
+        readonly HashSet<long> fighters = new HashSet<long>();
 
         public override bool IsInteractable => true;
 
@@ -270,29 +278,45 @@ namespace LostRelics
             }
         }
 
-        // While the Echo stands, drifters near it catch fire and Valkoyev kneel.
+        // While the Echo stands, drifters near it catch fire and every Valkoyev nearby drops everything to attack it.
         void Aura()
         {
-            var seen = new HashSet<long>();
+            long until = World.ElapsedMilliseconds + 3000;
             foreach (var e in World.GetEntitiesAround(Pos.XYZ, (float)AuraRange, (float)AuraRange, x => x.Alive))
             {
                 string path = e.Code?.Path ?? "";
                 if (path.StartsWith("drifter")) e.IsOnFire = true;
-                else if (ResoluteCompat.IsValkoyev(e))
-                {
-                    seen.Add(e.EntityId);
-                    if (!Kneeling.Contains(e.EntityId))
-                    {
-                        Kneeling.Add(e.EntityId);
-                        e.AnimManager?.StartAnimation(new AnimationMetaData { Animation = "petsmall", Code = "lrkneel", AnimationSpeed = 0.6f }.Init());
-                    }
-                    e.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager?.StopTasks();
-                    if (e is EntityAgent a) a.Controls.WalkVector.Set(0, 0, 0);
-                }
             }
-            var up = new List<long>();
-            foreach (var id in Kneeling) if (!seen.Contains(id)) up.Add(id);
-            foreach (var id in up) Release(id);
+            foreach (var e in World.GetEntitiesAround(Pos.XYZ, (float)ValkoyevCallRange, (float)ValkoyevCallRange,
+                x => x.Alive && x.Pos.Dimension == Pos.Dimension && ResoluteCompat.IsValkoyev(x)))
+            {
+                fighters.Add(e.EntityId);
+                e.Attributes.SetLong(ForceTargetAttr, EntityId);
+                e.Attributes.SetLong(ForceUntilAttr, until);
+            }
+        }
+
+        /// <summary>6 seconds after the Echo falls, the Valkoyev that fought it all turn on whoever ran the ritual.</summary>
+        void ScheduleBetrayal()
+        {
+            string uid = WatchedAttributes.GetString(RitualistAttr);
+            if (string.IsNullOrEmpty(uid) || fighters.Count == 0) return;
+            var ids = new List<long>(fighters);
+            var world = World;
+            if (world.Api is not ICoreServerAPI sapi) return;
+            sapi.Event.RegisterCallback(_ =>
+            {
+                var target = sapi.World.PlayerByUid(uid)?.Entity;
+                if (target == null || !target.Alive) return;
+                long until = sapi.World.ElapsedMilliseconds + BetrayalDurationMs;
+                foreach (var id in ids)
+                {
+                    var v = sapi.World.GetEntityById(id);
+                    if (v == null || !v.Alive || ResoluteCompat.IsSummoned(v) || v.Pos.Dimension != target.Pos.Dimension) continue;
+                    v.Attributes.SetLong(ForceTargetAttr, target.EntityId);
+                    v.Attributes.SetLong(ForceUntilAttr, until);
+                }
+            }, BetrayalDelayMs);
         }
 
         void Release(long id)
@@ -304,7 +328,15 @@ namespace LostRelics
         public override void Die(EnumDespawnReason reason = EnumDespawnReason.Death, DamageSource damageSourceForDeath = null)
         {
             foreach (var id in new List<long>(Kneeling)) Release(id);
+            bool wasAlive = Alive;
+            // Release the Valkoyev right away so they wander normally until the betrayal.
+            foreach (var id in fighters)
+            {
+                var v = World.GetEntityById(id);
+                if (v != null && v.Attributes.GetLong(ForceTargetAttr) == EntityId) v.Attributes.SetLong(ForceUntilAttr, 0);
+            }
             base.Die(reason, damageSourceForDeath);
+            if (World.Side == EnumAppSide.Server && wasAlive && reason == EnumDespawnReason.Death) ScheduleBetrayal();
         }
     }
 }
