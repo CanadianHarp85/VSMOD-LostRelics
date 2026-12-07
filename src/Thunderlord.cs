@@ -65,17 +65,27 @@ namespace LostRelics
             charged.Clear();
             try
             {
-                var list = sapi.WorldManager.SaveGame.GetData<List<int[]>>(SaveKey, null);
-                if (list != null) foreach (var a in list) if (a.Length >= 5) charged[new BlockPos(a[0], a[1], a[2], a[3])] = a[4];
+                // Plain binary (no protobuf): count, then x,y,z,dim,kills per altar.
+                var data = sapi.WorldManager.SaveGame.GetData(SaveKey + "V2");
+                if (data != null)
+                {
+                    using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(data));
+                    int n = r.ReadInt32();
+                    for (int i = 0; i < n; i++) charged[new BlockPos(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32())] = r.ReadInt32();
+                }
             }
             catch { }
         }
 
         static void Save()
         {
-            var list = new List<int[]>();
-            foreach (var kv in charged) list.Add(new[] { kv.Key.X, kv.Key.Y, kv.Key.Z, kv.Key.dimension, kv.Value });
-            sapi.WorldManager.SaveGame.StoreData(SaveKey, list);
+            var ms = new System.IO.MemoryStream();
+            using (var w = new System.IO.BinaryWriter(ms))
+            {
+                w.Write(charged.Count);
+                foreach (var kv in charged) { w.Write(kv.Key.X); w.Write(kv.Key.Y); w.Write(kv.Key.Z); w.Write(kv.Key.dimension); w.Write(kv.Value); }
+            }
+            sapi.WorldManager.SaveGame.StoreData(SaveKey + "V2", ms.ToArray());
         }
 
         public static bool IsCharged(BlockPos pos) => charged.ContainsKey(pos);

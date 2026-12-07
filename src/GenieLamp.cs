@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ProtoBuf;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -185,20 +184,19 @@ namespace LostRelics
     public sealed class LampRegistry : ModSystem
     {
         const int MaxActivePerChannel = 2;
-        const string SaveKey = "lostrelics:genieLamps";
+        const string SaveKey = "lostrelics:genieLampsV2";
         static LampRegistry active;
         ICoreServerAPI api;
         bool loaded;
         List<Entry> entries = new();
 
-        [ProtoContract]
         public class Entry
         {
-            [ProtoMember(1)] public string Channel { get; set; }
-            [ProtoMember(2)] public int X { get; set; }
-            [ProtoMember(3)] public int Y { get; set; }
-            [ProtoMember(4)] public int Z { get; set; }
-            [ProtoMember(5)] public int Dimension { get; set; }
+            public string Channel { get; set; }
+            public int X { get; set; }
+            public int Y { get; set; }
+            public int Z { get; set; }
+            public int Dimension { get; set; }
             internal BlockPos Position => new BlockPos(X, Y, Z, Dimension);
         }
 
@@ -212,14 +210,37 @@ namespace LostRelics
 
         void Load()
         {
-            entries = api.WorldManager.SaveGame.GetData<List<Entry>>(SaveKey) ?? new();
+            entries = new();
+            // Plain binary, no protobuf.
+            try
+            {
+                var data = api.WorldManager.SaveGame.GetData(SaveKey);
+                if (data != null)
+                {
+                    using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(data));
+                    int n = r.ReadInt32();
+                    for (int i = 0; i < n; i++)
+                        entries.Add(new Entry { Channel = r.ReadString(), X = r.ReadInt32(), Y = r.ReadInt32(), Z = r.ReadInt32(), Dimension = r.ReadInt32() });
+                }
+            }
+            catch (Exception e) { api.Logger.Warning("[lostrelics] Could not read Genie's Lamp list, starting empty: {0}", e.Message); entries = new(); }
             entries = entries.Where(e => !string.IsNullOrEmpty(e.Channel))
                 .DistinctBy(e => (e.X, e.Y, e.Z, e.Dimension)).GroupBy(e => e.Channel)
                 .SelectMany(g => g.Take(MaxActivePerChannel)).ToList();
             loaded = true;
         }
 
-        void Save() { if (loaded) api.WorldManager.SaveGame.StoreData(SaveKey, entries); }
+        void Save()
+        {
+            if (!loaded) return;
+            var ms = new System.IO.MemoryStream();
+            using (var w = new System.IO.BinaryWriter(ms))
+            {
+                w.Write(entries.Count);
+                foreach (var e in entries) { w.Write(e.Channel ?? ""); w.Write(e.X); w.Write(e.Y); w.Write(e.Z); w.Write(e.Dimension); }
+            }
+            api.WorldManager.SaveGame.StoreData(SaveKey, ms.ToArray());
+        }
 
         bool IsValid(Entry e)
         {

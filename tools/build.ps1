@@ -15,7 +15,7 @@ try {
     try {
         $files = [ordered]@{
             'modinfo.json' = 'resources/modinfo.json'
-            'LostRelics.dll' = 'bin/Release/LostRelics.dll'
+            ("LostRelics.{0}.dll" -f $info.version) = ("bin/Release/LostRelics.{0}.dll" -f $info.version)
             'LICENSE.txt' = 'LICENSE'
         }
         $resources = Join-Path $root 'resources'

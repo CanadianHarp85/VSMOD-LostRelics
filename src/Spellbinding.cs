@@ -1,5 +1,4 @@
 using System;
-using ProtoBuf;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -37,30 +36,34 @@ namespace LostRelics
 
     internal static class Smiting
     {
-        const string Channel = "lostrelics-smiting";
         const int Range = 40, Radius = 2, StrikeCount = 3, StrikeIntervalMs = 500;
         const float VanillaLightningDamage = 6;
-        static IServerNetworkChannel server;
+        // The flash is sent to clients through the caster's synced attributes, not a network
+        // channel: no protobuf message types (they caused load-time crashes in our other mods).
+        const string FlashAttr = "lostrelics:smiteflash";
 
-        [ProtoContract]
-        public class Flash
-        {
-            [ProtoMember(1)] public double X;
-            [ProtoMember(2)] public double Y;
-            [ProtoMember(3)] public double Z;
-            [ProtoMember(4)] public int Dimension;
-        }
-
-        public static void StartServer(ICoreServerAPI api)
-            => server = api.Network.RegisterChannel(Channel).RegisterMessageType<Flash>();
+        public static void StartServer(ICoreServerAPI api) { }
 
         public static void StartClient(ICoreClientAPI api)
         {
-            api.Network.RegisterChannel(Channel).RegisterMessageType<Flash>().SetMessageHandler<Flash>(flash =>
+            var seen = new System.Collections.Generic.Dictionary<long, int>();
+            api.Event.RegisterGameTickListener(_ =>
             {
-                if (api.World.Player.Entity.Pos.Dimension != flash.Dimension) return;
-                api.ModLoader.GetModSystem<WeatherSystemClient>()?.SpawnLightningFlash(new Vec3d(flash.X, flash.Y, flash.Z));
-            });
+                var me = api.World.Player?.Entity;
+                if (me == null) return;
+                foreach (var plr in api.World.AllOnlinePlayers)
+                {
+                    var tree = plr.Entity?.WatchedAttributes.GetTreeAttribute(FlashAttr);
+                    if (tree == null) continue;
+                    int seq = tree.GetInt("seq");
+                    bool known = seen.TryGetValue(plr.Entity.EntityId, out int last);
+                    seen[plr.Entity.EntityId] = seq;
+                    // First sight of a player only records the counter, so old strikes never replay.
+                    if (!known || seq == last || me.Pos.Dimension != tree.GetInt("dim")) continue;
+                    api.ModLoader.GetModSystem<WeatherSystemClient>()?.SpawnLightningFlash(
+                        new Vec3d(tree.GetDouble("x"), tree.GetDouble("y"), tree.GetDouble("z")));
+                }
+            }, 50);
         }
 
         public static bool Cast(ICoreServerAPI api, EntityPlayer caster, IServerPlayer player)
@@ -101,11 +104,13 @@ namespace LostRelics
             void Strike()
             {
                 if (!caster.Alive || caster.Pos.Dimension != dimension || !world.Claims.TryAccess(player, at, EnumBlockAccessFlags.Use)) return;
-                var flash = new Flash { X = target.X, Y = target.Y, Z = target.Z, Dimension = dimension };
-                foreach (var viewer in world.AllOnlinePlayers)
-                    if (viewer is IServerPlayer recipient && recipient.Entity.Pos.Dimension == dimension
-                        && recipient.Entity.Pos.XYZ.SquareDistanceTo(target) < 192 * 192)
-                        server.SendPacket(flash, recipient);
+                var tree = caster.WatchedAttributes.GetOrAddTreeAttribute(FlashAttr);
+                tree.SetInt("seq", tree.GetInt("seq") + 1);
+                tree.SetDouble("x", target.X);
+                tree.SetDouble("y", target.Y);
+                tree.SetDouble("z", target.Z);
+                tree.SetInt("dim", dimension);
+                caster.WatchedAttributes.MarkPathDirty(FlashAttr);
 
                 foreach (var e in world.GetEntitiesAround(target, Radius, Radius,
                     e => e != caster && e.Alive && e is EntityAgent && e.Pos.Dimension == dimension))

@@ -30,7 +30,7 @@ credit SniperGecko for the idea and publicly state the mod was built in whole or
 
 ## Build
 - `tools/gen_assets.py` and `tools/gen_json.py` generate textures, shapes and JSON into `resources/`.
-- `dotnet build -c Release -p:VSDir=<path to Vintagestory install>` then zip `LostRelics.dll` + `resources/*` + `LICENSE` (as LICENSE.txt).
+- `dotnet build -c Release -p:VSDir=<path to Vintagestory install>` then zip `LostRelics.<version>.dll` + `resources/*` + `LICENSE` (as LICENSE.txt).
 - Older versions are kept in `releases/`.
 
 ## 1.5.0 development build
