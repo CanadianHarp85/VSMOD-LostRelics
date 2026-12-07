@@ -16,10 +16,10 @@ namespace LostRelics
     {
         const double MaxForward = 0.09;
         const double MaxBackward = 0.04;
-        const double Accel = 0.03;     // per second
+        const double Accel = 0.12;     // per second: full speed in under a second
         const double TurnRate = 0.012; // radians-ish per tick unit, very slow
 
-        const bool DebugCarpet = true; // TEMP 1.5.2: diagnose 'carpet doesn't move'
+        const bool DebugCarpet = false;
         long nextDebugAt;
         bool physicsRan;
         const string RouteAttr = "lrGenieRoute";
@@ -134,11 +134,15 @@ namespace LostRelics
                 else if (c.Backward) ForwardSpeed = Math.Max(-MaxBackward, ForwardSpeed - Accel * dt);
                 // Neither pressed: keep gliding steadily at the current speed.
 
-                if (c.Left && !c.Right) AngularVelocity = TurnRate;
-                else if (c.Right && !c.Left) AngularVelocity = -TurnRate;
+                // Power steering: turns twice as fast when W isn't held.
+                double turn = c.Forward ? TurnRate : TurnRate * 2;
+                if (c.Left && !c.Right) AngularVelocity = turn;
+                else if (c.Right && !c.Left) AngularVelocity = -turn;
                 else AngularVelocity = 0;
             }
-            if (Math.Abs(ForwardSpeed) < 0.0005) ForwardSpeed = 0;
+            // Snap tiny speeds to zero only when nothing is pressed. (Snapping while W was held erased the
+            // per-frame speed gain at high frame rates, so the carpet never started moving.)
+            if ((c == null || (!c.Forward && !c.Backward)) && Math.Abs(ForwardSpeed) < 0.0005) ForwardSpeed = 0;
 
             var pos = Pos;
             // Boat geometry faces opposite its view vector. The player faces the view vector.
