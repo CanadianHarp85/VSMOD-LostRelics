@@ -70,7 +70,11 @@ namespace LostRelics
             if (Kind == "warding")
             {
                 if (api.Side == EnumAppSide.Client) Movement.WardingActive = true;
-                else Warding.Begin(ep);
+                else
+                {
+                    if (ResoluteCompat.IsValkoyev(entitySel?.Entity)) ResoluteCompat.SendAway(entitySel.Entity);
+                    Warding.Begin(ep);
+                }
             }
 
             if (Kind == "thunderlord")
@@ -210,7 +214,7 @@ namespace LostRelics
                     continue;
                 }
                 if (!e.Alive || !(e is EntityAgent) || e is EntityPlayer || Ignored(e)) continue;
-                if (ResoluteCompat.IsValkoyev(e)) { ResoluteCompat.SendAway(e); continue; }
+                // Valkoyev are pushed like anything else; only a direct click with the book sends one away.
 
                 double t = 1.0 - Math.Min(1, dist / (Ahead + Radius));
                 double push = MinPush + (MaxPush - MinPush) * t;

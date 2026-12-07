@@ -14,7 +14,7 @@ and relics are found nowhere else:
 - **Effigies:** Drifter, Valkoyev, Seraph
 - Ancient Tablet, Glider Frame, Magic Carpet, Hammer of Hephaestus Successor, temporal gears
 
-With Stand Resolute installed, the Scroll of Valkoyev summons a friendly Valkoyev for 3 minutes and the Book of Warding sends Valkoyev away.
+With Stand Resolute installed, the Scroll of Valkoyev summons a friendly Valkoyev for 3 minutes and the Book of Warding pushes Valkoyev back like any creature; click one directly with the book to send it away.
 
 **Thunderlord Ritual** (needs Stand Resolute, Temporal Field and Stability Spikes): build a Temporal Field Block ringed by Enlightened Glass with an Empowered Instability Spike on top, use the tome on the spike (it glows red), then slay two Valkoyev within 6 blocks. The first drops your temporal stability to 0, the second summons a Thunderlord Echo (2000 HP, tier 9 stomps, about 34 blocks tall). While it lives, drifters burn and Valkoyev kneel.
 

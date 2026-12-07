@@ -7,7 +7,7 @@ def W(rel, obj):
 CREATIVE = {"general": ["*"], "almostmods": ["*"]}
 def T(x=0,y=0,z=0): return {"x":x,"y":y,"z":z}
 FLAT = {
-  "guiTransform": {"translation": T(), "rotation": T(145,-12,0), "origin": T(0.5,0.06,0.5), "scale": 2.6},
+  "guiTransform": {"translation": T(), "rotation": T(145,-12,0), "origin": T(0.5,0.06,0.5), "scale": 2.1},
   "groundTransform": {"translation": T(), "rotation": T(), "origin": T(0.5,0,0.5), "scale": 3},
   "tpHandTransform": {"translation": T(-0.9,-0.1,-0.8), "rotation": T(0,-90,0), "origin": T(0.5,0.06,0.5), "scale": 0.6},
   "fpHandTransform": {"translation": T(0,0.1,0), "rotation": T(30,-30,0), "origin": T(0.5,0.1,0.5), "scale": 2.2},

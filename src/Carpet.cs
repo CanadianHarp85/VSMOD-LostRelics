@@ -19,7 +19,7 @@ namespace LostRelics
         const double Accel = 0.03;     // per second
         const double TurnRate = 0.012; // radians-ish per tick unit, very slow
 
-        const bool DebugCarpet = false;
+        const bool DebugCarpet = true; // TEMP 1.5.2: diagnose 'carpet doesn't move'
         long nextDebugAt;
         bool physicsRan;
         const string RouteAttr = "lrGenieRoute";
@@ -162,10 +162,18 @@ namespace LostRelics
 
         void LogCarpet(EntityControls c, EntityPlayer rider)
         {
-            if (!DebugCarpet || rider == null || World.ElapsedMilliseconds < nextDebugAt) return;
+            if (!DebugCarpet || World.ElapsedMilliseconds < nextDebugAt) return;
+            var seatsDbg = GetBehavior<EntityBehaviorSeatable>()?.Seats;
+            Entity passenger = null;
+            if (seatsDbg != null) foreach (var st in seatsDbg) if (st?.Passenger != null) passenger = st.Passenger;
+            if (passenger == null) return;
+            rider ??= passenger as EntityPlayer;
+            if (rider == null) return;
             nextDebugAt = World.ElapsedMilliseconds + 1000;
-            Api.Logger.Notification("[lostrelics][carpet] side={0} controller={1} forward={2} speed={3} motion={4} yaw={5} riderYaw={6} physicsRan={7}",
-                World.Side, rider.EntityId, c?.Forward, ForwardSpeed, Pos.Motion, Pos.Yaw, rider.Pos.Yaw, physicsRan);
+            var seatable = GetBehavior<EntityBehaviorSeatable>();
+            Api.Logger.Notification("[lostrelics][carpet] side={0} controller={1} forward={2} speed={3} motion={4} yaw={5} riderYaw={6} physicsRan={7} state={8} pos={9} onGround={10} collided={11} mountedOnThis={12} local={13} route={14}",
+                World.Side, GetBehavior<EntityBehaviorSeatable>()?.Controller?.EntityId, c?.Forward, ForwardSpeed, Pos.Motion, Pos.Yaw, rider.Pos.Yaw, physicsRan, State, Pos.XYZ, OnGround, Collided,
+                rider.MountedOn?.Entity == this, (Api as ICoreClientAPI)?.World.Player?.Entity == rider, WatchedAttributes.HasAttribute(RouteAttr));
             physicsRan = false;
         }
 
