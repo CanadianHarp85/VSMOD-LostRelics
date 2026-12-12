@@ -292,7 +292,8 @@ namespace LostRelics
                         !IsJuxtielAltar(sapi.World.BlockAccessor, p)) continue;
                 }
                 else if ((creation ? !drifter : !valkoyev) || !IsAltar(sapi.World.BlockAccessor, p, creation)) continue;
-                double d = entity.Pos.SquareDistanceTo(p.X + 0.5, p.InternalY + 0.5, p.Z + 0.5);
+                double altarY = p.InternalY + (state >= JuxtielCharge ? -1.5 : 0.5);
+                double d = entity.Pos.SquareDistanceTo(p.X + 0.5, altarY, p.Z + 0.5);
                 if (d <= best) { best = d; spike = p; }
             }
             if (spike == null) return;
@@ -309,7 +310,7 @@ namespace LostRelics
                 }
                 var juxtielType = sapi.World.GetEntityType(JuxtielCode);
                 if (juxtielType == null) return;
-                var spawn = FindJuxtielSpace(spike, entity);
+                var spawn = FindJuxtielSpace(spike, entity, juxtielType.CollisionBoxSize);
                 if (spawn == null)
                 {
                     Tell(killer.Player as IServerPlayer, "lostrelics:ritual-juxtiel-blocked");
@@ -319,10 +320,10 @@ namespace LostRelics
                 juxtiel.Pos.SetPos(spawn.X, spawn.Y, spawn.Z);
                 juxtiel.Pos.Dimension = spike.dimension;
                 ConsumeJuxtielAltar(sapi.World.BlockAccessor, spike);
-                BreakNearbyLights(sapi.World.BlockAccessor, spawn, spike.dimension);
                 sapi.World.SpawnEntity(juxtiel);
-                OpenArrivalRifts(spawn, spike.dimension);
                 charged.Remove(spike);
+                BreakNearbyLights(sapi.World.BlockAccessor, spawn, spike.dimension);
+                OpenArrivalRifts(spawn, spike.dimension);
                 Fx.Burst(sapi.World, c, RitualGold, 120);
                 return;
             }
@@ -489,7 +490,7 @@ namespace LostRelics
                 var visitor = sapi.World.GetEntityById(id);
                 if (visitor == null) return true;
                 if (visitor.WatchedAttributes.GetLong(SanzuExpiry, long.MaxValue) > now) return false;
-                visitor.Die(EnumDespawnReason.Expire);
+                sapi.World.DespawnEntity(visitor, new EntityDespawnData { Reason = EnumDespawnReason.Expire });
                 return true;
             });
         }
@@ -519,17 +520,18 @@ namespace LostRelics
             return null;
         }
 
-        static Vec3d FindJuxtielSpace(BlockPos spike, Entity sacrifice)
+        static Vec3d FindJuxtielSpace(BlockPos spike, Entity sacrifice, Vec2f collisionSize)
         {
             var world = sapi.World;
             var blocks = world.BlockAccessor;
-            var clearance = new Cuboidf(-1.95f, 0, -1.95f, 1.95f, 13.4f, 1.95f);
+            float halfWidth = collisionSize.X / 2;
+            var clearance = new Cuboidf(-halfWidth, 0, -halfWidth, halfWidth, collisionSize.Y, halfWidth);
             for (int step = 0; step < 8; step++)
             {
                 double angle = step * Math.PI / 4;
                 var candidate = new BlockPos(spike.X + (int)Math.Round(7 * Math.Cos(angle)),
                     (int)Math.Floor(sacrifice.Pos.Y), spike.Z + (int)Math.Round(7 * Math.Sin(angle)), spike.dimension);
-                if (!blocks.IsValidPos(candidate.UpCopy(14)) || blocks.GetChunkAtBlockPos(candidate) == null)
+                if (!blocks.IsValidPos(candidate.UpCopy((int)Math.Ceiling(collisionSize.Y))) || blocks.GetChunkAtBlockPos(candidate) == null)
                     continue;
                 var packed = candidate.ToVec3d().Add(.5, .04, .5);
                 if (!world.CollisionTester.IsColliding(blocks, clearance, packed, false))
