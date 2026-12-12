@@ -138,7 +138,7 @@ namespace LostRelics
             if (type == null || Api.World.ClassRegistry.CreateEntity(type) is not EntityMagicCarpet carpet) return;
             var above = Pos.UpCopy();
             if (!BlockGenieLamp.CanUse(player, above)
-                || Api.World.BlockAccessor.GetBlock(above).CollisionBoxes?.Length > 0
+                || !EntityMagicCarpet.HasLandingClearance(Api.World.BlockAccessor, Pos)
                 || Api.World.GetEntitiesAround(new Vec3d(Pos.X + .5, Pos.InternalY + .7, Pos.Z + .5), 1.2f, 1.1f,
                         e => e.Alive && e is EntityMagicCarpet && e.Pos.Dimension == Pos.dimension).Length != 0) return;
             carpet.Pos.SetPos(Pos.X + .5, Pos.Y + .75, Pos.Z + .5);
@@ -147,8 +147,11 @@ namespace LostRelics
             carpet.ServerPos.SetFrom(carpet.Pos);
             Api.World.SpawnEntity(carpet);
             carpet.SetAutopilot(peer, Channel);
-            slot.TakeOut(1);
-            slot.MarkDirty();
+            if (player.WorldData.CurrentGameMode != EnumGameMode.Creative)
+            {
+                slot.TakeOut(1);
+                slot.MarkDirty();
+            }
         }
 
         public override void OnBlockRemoved()
