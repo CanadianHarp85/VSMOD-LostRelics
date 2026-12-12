@@ -20,7 +20,7 @@ namespace LostRelics
 
         public static readonly string[] RelicPool =
         {
-            "ring-aqueri", "ring-riftwalker", "ring-impact",
+            "ring-aqueri", "ring-riftwalker", "ring-impact", "ring-owleyes",
             "necklace-fortuna", "necklace-animalism", "necklace-procurement", "necklace-skulls",
             "gauntlet-fire", "belt-lifting", "belt-light",
             "necklace-respiration", "necklace-reclamation", "belt-bells", "belt-anchors",
@@ -28,7 +28,7 @@ namespace LostRelics
             "belt-manythings", "circlet-manythoughts", "cloak-valkoyev", "cloak-whimsy", "cloak-dashing", "cloak-carrying", "cloak-sailing", "book-bounding", "book-soaring", "book-rigidity", "book-warding",
             "gliderframe", "magiccarpet",
             "scroll-everform", "scroll-avaloy", "scroll-valkoyev", "scroll-ascendance", "scroll-reconstruction", "scroll-smiting", "book-spellbinding",
-            "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "ancienttablet",
+            "effigy-drifter", "effigy-valkoyev", "effigy-seraph", "figurine-bear", "figurine-wolf", "figurine-dragon", "ancienttablet",
             "game:gear-temporal"
         };
 

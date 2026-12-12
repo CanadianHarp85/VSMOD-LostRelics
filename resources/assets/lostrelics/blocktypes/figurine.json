@@ -1,0 +1,73 @@
+{
+  "code": "figurine",
+  "class": "LostRelicsFigurine",
+  "entityClass": "LostRelicsFigurine",
+  "variantgroups": [
+    {
+      "code": "type",
+      "states": [
+        "bear",
+        "wolf",
+        "dragon"
+      ]
+    }
+  ],
+  "shapeByType": {
+    "*-bear": {
+      "base": "lostrelics:block/figurine-bear"
+    },
+    "*-wolf": {
+      "base": "lostrelics:block/figurine-wolf"
+    },
+    "*-dragon": {
+      "base": "lostrelics:block/figurine-dragon"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "almostmods": [
+      "*"
+    ]
+  },
+  "blockmaterial": "Stone",
+  "resistance": 2,
+  "lightAbsorption": 0,
+  "replaceable": 100,
+  "sidesolid": {
+    "all": false
+  },
+  "sideopaque": {
+    "all": false
+  },
+  "collisionbox": {
+    "x1": 0.1875,
+    "y1": 0,
+    "z1": 0.1875,
+    "x2": 0.8125,
+    "y2": 0.6,
+    "z2": 0.8125
+  },
+  "selectionbox": {
+    "x1": 0.0625,
+    "y1": 0,
+    "z1": 0.0625,
+    "x2": 0.9375,
+    "y2": 0.75,
+    "z2": 0.9375
+  },
+  "sounds": {
+    "place": "game:block/rock-hit-pickaxe",
+    "hit": "game:block/rock-hit-pickaxe",
+    "break": "game:block/rock-break-pickaxe"
+  },
+  "guiTransform": {
+    "origin": {
+      "x": 0.5,
+      "y": 0.4,
+      "z": 0.5
+    },
+    "scale": 1.2
+  }
+}

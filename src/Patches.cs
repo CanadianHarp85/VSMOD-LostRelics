@@ -202,7 +202,6 @@ namespace LostRelics
         static void TargetablePostfix(object __instance, object[] __args, ref bool __result)
         {
             if (!__result || __args == null || __args.Length == 0) return;
-            if (!(__args[0] is EntityPlayer target)) return;
             Entity attacker = null;
             try
             {
@@ -210,6 +209,12 @@ namespace LostRelics
                 else if (__instance is AiTaskBaseR) attacker = entityFieldR?.GetValue(__instance) as Entity;
             }
             catch { }
+            if (CalmingFigurines.AggressiveTask(__instance) && CalmingFigurines.Calms(attacker))
+            {
+                __result = false;
+                return;
+            }
+            if (__args[0] is not EntityPlayer target) return;
             string path = attacker?.Code?.Path;
             if (path == null) return;
             if (Reclamation.IsHidden(target)) { __result = false; return; }

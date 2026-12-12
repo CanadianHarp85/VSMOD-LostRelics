@@ -139,7 +139,7 @@ namespace LostRelics
             var above = Pos.UpCopy();
             if (!BlockGenieLamp.CanUse(player, above)
                 || Api.World.BlockAccessor.GetBlock(above).CollisionBoxes?.Length > 0
-                || Api.World.GetEntitiesAround(new Vec3d(Pos.X + .5, Pos.Y + .7, Pos.Z + .5), 1.2f, 1.1f,
+                || Api.World.GetEntitiesAround(new Vec3d(Pos.X + .5, Pos.InternalY + .7, Pos.Z + .5), 1.2f, 1.1f,
                         e => e.Alive && e is EntityMagicCarpet && e.Pos.Dimension == Pos.dimension).Length != 0) return;
             carpet.Pos.SetPos(Pos.X + .5, Pos.Y + .75, Pos.Z + .5);
             carpet.Pos.Dimension = Pos.dimension;
@@ -225,7 +225,7 @@ namespace LostRelics
             }
             catch (Exception e) { api.Logger.Warning("[lostrelics] Could not read Genie's Lamp list, starting empty: {0}", e.Message); entries = new(); }
             entries = entries.Where(e => !string.IsNullOrEmpty(e.Channel))
-                .DistinctBy(e => (e.X, e.Y, e.Z, e.Dimension)).GroupBy(e => e.Channel)
+                .DistinctBy(e => (e.X, e.Y, e.Z, e.Dimension)).GroupBy(e => (e.Channel, e.Dimension))
                 .SelectMany(g => g.Take(MaxActivePerChannel)).ToList();
             loaded = true;
         }
@@ -258,7 +258,7 @@ namespace LostRelics
             var all = active.entries;
             all.RemoveAll(e => e.Channel == channel && !e.Position.Equals(pos) && !active.IsValid(e));
             if (all.Any(e => e.Channel == channel && e.Position.Equals(pos))) return true;
-            if (all.Count(e => e.Channel == channel) >= MaxActivePerChannel) return false;
+            if (all.Count(e => e.Channel == channel && e.Dimension == pos.dimension) >= MaxActivePerChannel) return false;
             Remove(pos);
             all.Add(new Entry { Channel = channel, X = pos.X, Y = pos.Y, Z = pos.Z, Dimension = pos.dimension });
             return true;
@@ -267,7 +267,7 @@ namespace LostRelics
         internal static void Remove(BlockPos pos) => active?.entries.RemoveAll(e => e.Position.Equals(pos));
 
         internal static BlockPos Pair(string channel, BlockPos pos) => active?.entries
-            .FirstOrDefault(e => e.Channel == channel && !e.Position.Equals(pos) && active.IsValid(e))?.Position;
+            .FirstOrDefault(e => e.Channel == channel && e.Dimension == pos.dimension && !e.Position.Equals(pos) && active.IsValid(e))?.Position;
 
         internal static bool DestinationActive(BlockPos pos, string channel) => active?.entries
             .Any(e => e.Channel == channel && e.Position.Equals(pos) && active.IsValid(e)) == true;
