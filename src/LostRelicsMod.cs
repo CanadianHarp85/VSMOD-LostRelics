@@ -24,6 +24,7 @@ namespace LostRelics
             { "ring-aqueri", "aqueri" },
             { "ring-riftwalker", "riftwalker" },
             { "ring-impact", "impact" },
+            { "ring-owleyes", "owleyes" },
             { "necklace-fortuna", "fortuna" },
             { "necklace-animalism", "animalism" },
             { "necklace-procurement", "procurement" },
@@ -86,6 +87,8 @@ namespace LostRelics
             api.RegisterItemClass("LostRelicsBook", typeof(ItemRelicBook));
             api.RegisterBlockEntityClass("LostRelicsAncientChest", typeof(BlockEntityAncientChest));
             api.RegisterBlockEntityClass("LostRelicsEffigy", typeof(BlockEntityEffigy));
+            api.RegisterBlockClass("LostRelicsFigurine", typeof(BlockCalmingFigurine));
+            api.RegisterBlockEntityClass("LostRelicsFigurine", typeof(BlockEntityCalmingFigurine));
             api.RegisterBlockEntityClass("LostRelicsTablet", typeof(BlockEntityAncientTablet));
             api.RegisterEntity("LostRelicsMagicCarpet", typeof(EntityMagicCarpet));
             api.RegisterEntity("LostRelicsThunderlordEcho", typeof(EntityThunderlordEcho));
@@ -116,6 +119,7 @@ namespace LostRelics
             api.Event.PlayerDisconnect += OnPlayerLeave;
             api.Event.RegisterGameTickListener(OnServerTick1s, 1000);
             Effigies.StartServer(api);
+            CalmingFigurines.Start(api);
             Animalism.StartServer(api);
             Reclamation.StartServer(api);
             Minerology.StartServer(api);
@@ -272,6 +276,7 @@ namespace LostRelics
             api.Event.LevelFinalize += OnClientLevelFinalize;
             JewelryTab.Setup(api, this);
             ClientEffects.Start(api);
+            api.Event.RegisterRenderer(new OwlEyes(api), EnumRenderStage.Before, "lostrelics-owleyes");
             DrifterSenses.Start(api);
             Nightmare.StartClient(api);
         }

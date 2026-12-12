@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Linq;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -20,11 +21,25 @@ namespace LostRelics
     public static class ThunderlordRitual
     {
         const string SaveKey = "lostrelics-chargedSpikes";
+        const string CompletionKey = "lostrelics-ritualCompletions";
         const double KillRange = 6;
         public static readonly AssetLocation EchoCode = new AssetLocation(LostRelicsMod.Domain, "thunderlordecho");
+        static readonly AssetLocation CreationCode = new AssetLocation("rustremover", "archvalkoyev-creation");
+        static readonly AssetLocation ArchrursiaCode = new AssetLocation("rustremover", "archrursia");
+        static readonly AssetLocation JuxtielCode = new AssetLocation("rustremover", "juxtiel");
+        static readonly AssetLocation NightmareDrifterCode = new AssetLocation("game", "drifter-nightmare");
+        const int CreationUnfed = -1;
+        const int CreationFed = -2;
+        const int JuxtielCharge = 4;
+        const int ArchvalkoyevSacrifice = 1;
+        const int ArchrursiaSacrifice = 2;
+        const int BothSacrifices = ArchvalkoyevSacrifice | ArchrursiaSacrifice;
 
+        const string SanzuExpiry = "lostrelics-sanzu-expiry";
+        static readonly HashSet<long> sanzuVisitors = new();
         static ICoreServerAPI sapi;
-        // spike position -> Valkoyev kills so far (0 or 1)
+        static bool thunderlordCompleted;
+        static bool creationCompleted;
         static Dictionary<BlockPos, int> charged = new Dictionary<BlockPos, int>();
 
         public static bool Available(ICoreAPI api)
@@ -33,19 +48,53 @@ namespace LostRelics
             return ml != null && ml.IsModEnabled("standresolute") && ml.IsModEnabled("temporalfield") && ml.IsModEnabled("stabilityspikes");
         }
 
-        public static bool IsInstabilityBeacon(Block b) => b?.Code != null && b.Code.Domain == "stabilityspikes" && b.Code.Path == "unstablebeacon";
+        static bool IsBeacon(Block b, string code) => b?.Code != null && b.Code.Domain == "stabilityspikes" &&
+            (b.Code.Path == code || b.Code.Path.StartsWith(code + "-mounted-", StringComparison.Ordinal));
+
+        public static bool IsInstabilityBeacon(Block b) => IsBeacon(b, "unstablebeacon");
 
         public static bool IsAltar(IBlockAccessor ba, BlockPos spike)
         {
-            if (!IsInstabilityBeacon(ba.GetBlock(spike))) return false;
-            var core = spike.DownCopy();
-            var cb = ba.GetBlock(core);
-            if (cb?.Code == null || cb.Code.Domain != "temporalfield" || !cb.Code.Path.StartsWith("metalblock")) return false;
+            return IsAltar(ba, spike, false);
+        }
+
+        static bool IsAltar(IBlockAccessor ba, BlockPos spike, bool creation)
+        {
+            var beacon = ba.GetBlock(spike);
+            if (creation ? beacon?.Code?.ToString() != "stabilityspikes:stablebeacon-mounted-down"
+                : beacon?.Code?.ToString() != "stabilityspikes:unstablebeacon") return false;
+            var core = creation ? spike.UpCopy() : spike.DownCopy();
+            if (!IsMetalIdol(ba.GetBlock(core))) return false;
+            string glass = creation ? "lostrelics:dementedglass" : "standresolute:enlightenedglass";
             foreach (var face in BlockFacing.HORIZONTALS)
             {
-                var g = ba.GetBlock(core.AddCopy(face));
-                if (g?.Code == null || g.Code.Domain != "standresolute" || g.Code.Path != "enlightenedglass") return false;
+                if (ba.GetBlock(core.AddCopy(face)).Code?.ToString() != glass) return false;
             }
+            return true;
+        }
+
+        static bool IsMetalIdol(Block block) => block?.Code is { Domain: "temporalfield" } code &&
+            (code.Path == "metalidol" || code.Path.StartsWith("metalblock", StringComparison.Ordinal));
+
+        static bool IsJuxtielAltar(IBlockAccessor blocks, BlockPos top)
+        {
+            if (blocks.GetBlock(top).Code?.ToString() != "stabilityspikes:stabilityspike-empowered") return false;
+            var upper = top.DownCopy();
+            var core = upper.DownCopy();
+            var lower = core.DownCopy();
+            if (!IsMetalIdol(blocks.GetBlock(core)) ||
+                blocks.GetBlock(lower.DownCopy()).Code?.ToString() != "stabilityspikes:instabilityspike-empowered-mounted-down")
+                return false;
+
+            return IsGlassCross(blocks, upper, "lostrelics:dementedglass") &&
+                IsGlassCross(blocks, lower, "standresolute:enlightenedglass");
+        }
+
+        static bool IsGlassCross(IBlockAccessor blocks, BlockPos center, string glass)
+        {
+            if (blocks.GetBlock(center).Code?.ToString() != glass) return false;
+            foreach (var face in BlockFacing.HORIZONTALS)
+                if (blocks.GetBlock(center.AddCopy(face)).Code?.ToString() != glass) return false;
             return true;
         }
 
@@ -53,7 +102,12 @@ namespace LostRelics
         {
             sapi = api;
             charged = new Dictionary<BlockPos, int>();
+            thunderlordCompleted = false;
+            creationCompleted = false;
+            sanzuVisitors.Clear();
             if (!Available(api)) return;
+            api.Event.OnEntityLoaded += TrackSanzuVisitor;
+            api.Event.RegisterGameTickListener(ExpireSanzuVisitors, 1000);
             api.Event.SaveGameLoaded += Load;
             api.Event.GameWorldSave += Save;
             api.Event.OnEntityDeath += OnEntityDeath;
@@ -63,6 +117,9 @@ namespace LostRelics
         static void Load()
         {
             charged.Clear();
+            var completions = sapi.WorldManager.SaveGame.GetData(CompletionKey);
+            thunderlordCompleted = completions is { Length: >= 1 } && (completions[0] & 1) != 0;
+            creationCompleted = completions is { Length: >= 1 } && (completions[0] & 2) != 0;
             try
             {
                 // Plain binary (no protobuf): count, then x,y,z,dim,kills per altar.
@@ -79,6 +136,8 @@ namespace LostRelics
 
         static void Save()
         {
+            sapi.WorldManager.SaveGame.StoreData(CompletionKey,
+                new byte[] { (byte)((thunderlordCompleted ? 1 : 0) | (creationCompleted ? 2 : 0)) });
             var ms = new System.IO.MemoryStream();
             using (var w = new System.IO.BinaryWriter(ms))
             {
@@ -90,14 +149,53 @@ namespace LostRelics
 
         public static bool IsCharged(BlockPos pos) => charged.ContainsKey(pos);
 
+        public static bool TrySummonOffering(IServerPlayer player, BlockPos beacon)
+        {
+            if (player == null) return false;
+            var world = sapi.World;
+            var blocks = world.BlockAccessor;
+            string code = blocks.GetBlock(beacon).Code?.ToString();
+            bool unstable = code == "stabilityspikes:unstablebeacon";
+            if (!unstable && code != "stabilityspikes:stablebeacon") return false;
+
+            var upper = beacon.DownCopy();
+            var lower = upper.DownCopy();
+            string glass = unstable ? "lostrelics:dementedglass" : "standresolute:enlightenedglass";
+            if (blocks.GetBlock(upper).Code?.ToString() != glass ||
+                blocks.GetBlock(lower).Code?.ToString() != glass) return false;
+
+            // A recognized offering never falls through to an altar charge or consumes the tome.
+            var type = world.GetEntityType(unstable ? NightmareDrifterCode : ResoluteCompat.ValkoyevCode);
+            if (type == null) return true;
+            foreach (var pos in new[] { beacon, upper, lower })
+                if (!world.Claims.TryAccess(player, pos, EnumBlockAccessFlags.BuildOrBreak)) return true;
+
+            var mob = world.ClassRegistry.CreateEntity(type);
+            mob.Pos.SetPos(lower.X + 0.5, lower.Y, lower.Z + 0.5);
+            mob.Pos.Dimension = lower.dimension;
+            world.SpawnEntity(mob);
+
+            blocks.SetBlock(0, beacon);
+            blocks.SetBlock(0, upper);
+            blocks.SetBlock(0, lower);
+            Fx.Burst(world, lower.ToVec3d().Add(0.5, 0.5, 0.5), unstable ? RitualRed : RitualGold, 60);
+            return true;
+        }
+
         /// <summary>Tome used on a block. Returns true if it charged an altar (tome should be used up).</summary>
         public static bool TryCharge(IServerPlayer player, BlockPos pos)
         {
             var ba = sapi.World.BlockAccessor;
-            if (!IsInstabilityBeacon(ba.GetBlock(pos))) return false;
-            if (!IsAltar(ba, pos))
+            var beacon = ba.GetBlock(pos);
+            if (IsMetalIdol(beacon))
+                return TryChargeJuxtiel(player, pos.AddCopy(0, 2, 0));
+            bool creation = IsBeacon(beacon, "stablebeacon");
+            if (!creation && !IsInstabilityBeacon(beacon)) return false;
+            if (creation && sapi.World.GetEntityType(CreationCode) == null) return false;
+            if (!IsAltar(ba, pos, creation))
             {
-                player?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode, "lostrelics:ritual-badaltar"), EnumChatType.Notification);
+                player?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode,
+                    creation ? "lostrelics:ritual-creation-badaltar" : "lostrelics:ritual-badaltar"), EnumChatType.Notification);
                 return false;
             }
             if (IsCharged(pos))
@@ -105,15 +203,44 @@ namespace LostRelics
                 player?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode, "lostrelics:ritual-already"), EnumChatType.Notification);
                 return false;
             }
-            charged[pos.Copy()] = 0;
+            charged[pos.Copy()] = creation ? CreationUnfed : 0;
             var c = pos.ToVec3d().Add(0.5, 0.8, 0.5);
             sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), c.X, c.Y, c.Z, null, false, 32, 1f);
-            Fx.Burst(sapi.World, c, RitualRed, 40);
-            player?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode, "lostrelics:ritual-charged"), EnumChatType.Notification);
+            Fx.Burst(sapi.World, c, creation ? RitualGold : RitualRed, 40);
+            player?.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode,
+                creation ? "lostrelics:ritual-creation-charged" : "lostrelics:ritual-charged"), EnumChatType.Notification);
             return true;
         }
 
+        static bool TryChargeJuxtiel(IServerPlayer player, BlockPos pos)
+        {
+            if (!IsJuxtielAltar(sapi.World.BlockAccessor, pos)) return false;
+            if (!thunderlordCompleted || !creationCompleted)
+            {
+                Tell(player, "lostrelics:ritual-juxtiel-locked");
+                return false;
+            }
+            if (sapi.World.GetEntityType(ArchrursiaCode) == null || sapi.World.GetEntityType(JuxtielCode) == null)
+            {
+                Tell(player, "lostrelics:ritual-juxtiel-unavailable");
+                return false;
+            }
+            if (!charged.TryAdd(pos.Copy(), JuxtielCharge))
+            {
+                Tell(player, "lostrelics:ritual-already");
+                return false;
+            }
+
+            Fx.Burst(sapi.World, pos.ToVec3d().Add(0.5, 0.8, 0.5), RitualGold, 40);
+            Tell(player, "lostrelics:ritual-juxtiel-charged");
+            return true;
+        }
+
+        static void Tell(IServerPlayer player, string key) => player?.SendMessage(
+            GlobalConstants.GeneralChatGroup, Lang.GetL(player.LanguageCode, key), EnumChatType.Notification);
+
         static readonly int RitualRed = ColorUtil.ToRgba(255, 230, 30, 20);
+        static readonly int RitualGold = ColorUtil.ToRgba(255, 248, 211, 127);
 
         // The charged beacon glows red.
         static void OnGlowTick(float dt)
@@ -124,9 +251,13 @@ namespace LostRelics
             foreach (var pos in charged.Keys)
             {
                 if (!ba.IsValidPos(pos) || ba.GetChunkAtBlockPos(pos) == null) continue;
-                if (!IsInstabilityBeacon(ba.GetBlock(pos))) { gone.Add(pos); continue; }
+                int state = charged[pos];
+                bool creation = state < 0;
+                bool juxtiel = state >= JuxtielCharge;
+                if (juxtiel ? !IsJuxtielAltar(ba, pos) : !IsAltar(ba, pos, creation))
+                { gone.Add(pos); continue; }
                 var c = pos.ToVec3d().Add(0.5, 0.6, 0.5);
-                var props = new SimpleParticleProperties(3, 5, RitualRed, c.AddCopy(-0.3, 0, -0.3), c.AddCopy(0.3, 0.6, 0.3),
+                var props = new SimpleParticleProperties(3, 5, creation || juxtiel ? RitualGold : RitualRed, c.AddCopy(-0.3, 0, -0.3), c.AddCopy(0.3, 0.6, 0.3),
                     new Vec3f(-0.05f, 0.05f, -0.05f), new Vec3f(0.05f, 0.2f, 0.05f), 1.2f, -0.01f, 0.4f, 0.8f, EnumParticleModel.Quad);
                 props.VertexFlags = 255 & VertexFlags.GlowLevelBitMask;
                 props.OpacityEvolve = EvolvingNatFloat.create(EnumTransformFunction.LINEAR, -150);
@@ -137,7 +268,14 @@ namespace LostRelics
 
         static void OnEntityDeath(Entity entity, DamageSource damageSource)
         {
-            if (charged.Count == 0 || !ResoluteCompat.IsValkoyev(entity) || ResoluteCompat.IsSummoned(entity)) return;
+            if (charged.Count == 0) return;
+            bool drifter = entity.Code is { Domain: "game" } code && code.Path.StartsWith("drifter-", StringComparison.Ordinal);
+            bool valkoyev = ResoluteCompat.IsValkoyev(entity) && !ResoluteCompat.IsSummoned(entity);
+            bool archvalkoyev = entity.Code?.Path is { } path &&
+                (path == "archvalkoyev" || path.StartsWith("archvalkoyev-", StringComparison.Ordinal));
+            int sacrifice = entity.Code == ArchrursiaCode ? ArchrursiaSacrifice
+                : archvalkoyev ? ArchvalkoyevSacrifice : 0;
+            if (!drifter && !valkoyev && sacrifice == 0) return;
             var killer = damageSource?.GetCauseEntity() as EntityPlayer;
             if (killer == null) return;
 
@@ -146,12 +284,68 @@ namespace LostRelics
             foreach (var p in charged.Keys)
             {
                 if (entity.Pos.Dimension != p.dimension) continue;
+                int state = charged[p];
+                bool creation = state < 0;
+                if (state >= JuxtielCharge)
+                {
+                    if (sacrifice == 0 || (state & sacrifice) != 0 ||
+                        !IsJuxtielAltar(sapi.World.BlockAccessor, p)) continue;
+                }
+                else if ((creation ? !drifter : !valkoyev) || !IsAltar(sapi.World.BlockAccessor, p, creation)) continue;
                 double d = entity.Pos.SquareDistanceTo(p.X + 0.5, p.Y + 0.5, p.Z + 0.5);
                 if (d <= best) { best = d; spike = p; }
             }
-            if (spike == null || !IsAltar(sapi.World.BlockAccessor, spike)) return;
+            if (spike == null) return;
 
             var c = spike.ToVec3d().Add(0.5, 1, 0.5);
+            if (charged[spike] >= JuxtielCharge)
+            {
+                int state = charged[spike] | sacrifice;
+                if ((state & BothSacrifices) != BothSacrifices)
+                {
+                    charged[spike] = state;
+                    Fx.Burst(sapi.World, c, RitualGold, 60);
+                    return;
+                }
+                var juxtielType = sapi.World.GetEntityType(JuxtielCode);
+                if (juxtielType == null) return;
+                var spawn = FindJuxtielSpace(spike, entity);
+                if (spawn == null)
+                {
+                    Tell(killer.Player as IServerPlayer, "lostrelics:ritual-juxtiel-blocked");
+                    return;
+                }
+                var juxtiel = sapi.World.ClassRegistry.CreateEntity(juxtielType);
+                juxtiel.Pos.SetPos(spawn.X, spawn.Y, spawn.Z);
+                juxtiel.Pos.Dimension = spike.dimension;
+                ConsumeJuxtielAltar(sapi.World.BlockAccessor, spike);
+                BreakNearbyLights(sapi.World.BlockAccessor, spawn, spike.dimension);
+                sapi.World.SpawnEntity(juxtiel);
+                OpenArrivalRifts(spawn, spike.dimension);
+                charged.Remove(spike);
+                Fx.Burst(sapi.World, c, RitualGold, 120);
+                return;
+            }
+            if (charged[spike] < 0)
+            {
+                if (charged[spike] == CreationUnfed)
+                {
+                    charged[spike] = CreationFed;
+                    Fx.Burst(sapi.World, c, RitualGold, 60);
+                    return;
+                }
+                var creationType = sapi.World.GetEntityType(CreationCode);
+                if (creationType == null) return;
+                var guardian = sapi.World.ClassRegistry.CreateEntity(creationType);
+                guardian.Pos.SetPos(entity.Pos.X, entity.Pos.Y, entity.Pos.Z);
+                guardian.Pos.Dimension = spike.dimension;
+                sapi.World.SpawnEntity(guardian);
+                creationCompleted = true;
+                charged.Remove(spike);
+                Save();
+                Fx.Burst(sapi.World, c, RitualGold, 120);
+                return;
+            }
             int kills = charged[spike] + 1;
             if (kills == 1)
             {
@@ -170,14 +364,178 @@ namespace LostRelics
             if (type == null) return;
             var echo = sapi.World.ClassRegistry.CreateEntity(type);
             echo.Pos.SetPos(spike.X + 0.5 + 12, spike.Y, spike.Z + 0.5);
+            echo.Pos.Dimension = spike.dimension;
             echo.Pos.Yaw = (float)Math.Atan2(-12, 0);
             echo.WatchedAttributes.SetString(EntityThunderlordEcho.RitualistAttr, killer.PlayerUID);
             sapi.World.SpawnEntity(echo);
+            thunderlordCompleted = true;
+            Save();
             foreach (IServerPlayer p in sapi.World.AllOnlinePlayers)
             {
                 if (p.Entity != null && p.Entity.Pos.DistanceTo(c) < 128)
                     p.SendMessage(GlobalConstants.GeneralChatGroup, Lang.GetL(p.LanguageCode, "lostrelics:ritual-echo"), EnumChatType.Notification);
             }
+        }
+
+        static void ConsumeJuxtielAltar(IBlockAccessor blocks, BlockPos top)
+        {
+            for (int depth = 0; depth <= 4; depth++)
+            {
+                var center = top.DownCopy(depth);
+                if (depth is 1 or 3)
+                    foreach (var facing in BlockFacing.HORIZONTALS)
+                        blocks.SetBlock(0, center.AddCopy(facing));
+                blocks.SetBlock(0, center);
+            }
+        }
+
+        static void BreakNearbyLights(IBlockAccessor blocks, Vec3d spawn, int dimension)
+        {
+            const int radius = 9;
+            var center = new BlockPos((int)Math.Floor(spawn.X), (int)Math.Floor(spawn.Y),
+                (int)Math.Floor(spawn.Z), dimension);
+            var pos = center.Copy();
+            for (int dx = -radius; dx <= radius; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+            for (int dz = -radius; dz <= radius; dz++)
+            {
+                pos.Set(center.X + dx, center.Y + dy, center.Z + dz);
+                if (spawn.SquareDistanceTo(pos.X + .5, pos.Y + .5, pos.Z + .5) > radius * radius ||
+                    !blocks.IsValidPos(pos) || blocks.GetChunkAtBlockPos(pos) == null) continue;
+
+                var block = blocks.GetBlock(pos);
+                var light = block.GetLightHsv(blocks, pos, null);
+                if (light is { Length: >= 3 } && light[2] > 0)
+                    blocks.BreakBlock(pos.Copy(), null);
+            }
+        }
+
+        static void OpenArrivalRifts(Vec3d spawn, int dimension)
+        {
+            var world = sapi.World;
+            var rifts = sapi.ModLoader.GetModSystem<ModSystemRifts>();
+            var resolute = sapi.ModLoader.GetModSystem("StandResolute.ResoluteRiftSystem");
+            var spawnResolute = resolute?.GetType().GetMethod("Spawn",
+                new[] { typeof(Vec3d), typeof(int), typeof(int), typeof(float), typeof(bool) });
+            double startAngle = world.Rand.NextDouble() * Math.PI * 2;
+            for (int kind = 0; kind < 5; kind++)
+            {
+                var pos = FindArrivalRiftSite(spawn, dimension, startAngle + kind * Math.PI * 2 / 5);
+                if (pos == null) continue;
+
+                var location = new Vec3d(pos.X + .5, pos.Y, pos.Z + .5);
+                if (kind == 0 && rifts != null)
+                {
+                    double now = world.Calendar.TotalHours;
+                    var rift = new Rift
+                    {
+                        RiftId = rifts.NextRiftId,
+                        Position = new Vec3d(location.X, pos.InternalY + 1.7, location.Z),
+                        Size = 3f,
+                        Visible = true,
+                        SpawnedTotalHours = now,
+                        DieAtTotalHours = now + 4
+                    };
+                    rifts.riftsById[rift.RiftId] = rift;
+                    rifts.BroadCastRifts();
+                }
+                else if (kind is 1 or 2)
+                {
+                    if (spawnResolute?.Invoke(resolute, new object[] { location, dimension, 0, 1f, kind == 2 }) is Entity rift &&
+                        kind == 2)
+                        ReleaseSanzuVisitor(rift);
+                }
+                else if (kind >= 3 && world.GetEntityType(new AssetLocation("retrotale", kind == 3 ? "fungalhole" : "voidhole")) is { } type)
+                {
+                    var hole = world.ClassRegistry.CreateEntity(type);
+                    hole.Pos.SetPos(location.X, location.Y, location.Z);
+                    hole.Pos.Dimension = dimension;
+                    world.SpawnEntity(hole);
+                }
+            }
+        }
+
+        static void ReleaseSanzuVisitor(Entity rift)
+        {
+            var world = sapi.World;
+            bool trader = world.Rand.Next(10) == 0;
+            string[] animals = { "hare-european-adult-female", "fox-red-adult-male", "raccoon-common-adult-female",
+                "hare-arctic-adult-male", "fox-arctic-adult-female" };
+            var candidates = world.EntityTypes.Where(type => type.Code.Domain == "game" &&
+                (trader ? type.Code.Path.StartsWith("trader-", StringComparison.Ordinal) &&
+                    type.Code.Path.EndsWith("-temperate", StringComparison.Ordinal) :
+                    Array.IndexOf(animals, type.Code.Path) >= 0)).ToArray();
+            if (candidates.Length == 0) return;
+
+            var visitor = world.ClassRegistry.CreateEntity(candidates[world.Rand.Next(candidates.Length)]);
+            visitor.Pos.SetPos(rift.Pos.X, rift.Pos.Y + .05, rift.Pos.Z);
+            visitor.Pos.Dimension = rift.Pos.Dimension;
+            visitor.WatchedAttributes.SetLong(SanzuExpiry, DateTimeOffset.UtcNow.AddMinutes(15).ToUnixTimeMilliseconds());
+            world.SpawnEntity(visitor);
+            TrackSanzuVisitor(visitor);
+        }
+
+        static void TrackSanzuVisitor(Entity entity)
+        {
+            if (entity.WatchedAttributes.HasAttribute(SanzuExpiry))
+                sanzuVisitors.Add(entity.EntityId);
+        }
+
+        static void ExpireSanzuVisitors(float dt)
+        {
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            sanzuVisitors.RemoveWhere(id =>
+            {
+                var visitor = sapi.World.GetEntityById(id);
+                if (visitor == null) return true;
+                if (visitor.WatchedAttributes.GetLong(SanzuExpiry, long.MaxValue) > now) return false;
+                visitor.Die(EnumDespawnReason.Expire);
+                return true;
+            });
+        }
+
+        static BlockPos FindArrivalRiftSite(Vec3d spawn, int dimension, double heading)
+        {
+            var blocks = sapi.World.BlockAccessor;
+            for (int attempt = 0; attempt < 7; attempt++)
+            {
+                double angle = heading + (attempt % 2 == 0 ? -1 : 1) * ((attempt + 1) / 2) * Math.PI / 24;
+                var pos = new BlockPos((int)Math.Floor(spawn.X + 16 * Math.Cos(angle)),
+                    (int)Math.Floor(spawn.Y), (int)Math.Floor(spawn.Z + 16 * Math.Sin(angle)), dimension);
+                for (int step = 0; step <= 32; step++)
+                {
+                    int dy = (step % 2 == 0 ? 1 : -1) * ((step + 1) / 2);
+                    var candidate = pos.AddCopy(0, dy, 0);
+                    if (!blocks.IsValidPos(candidate.UpCopy()) || !blocks.IsValidPos(candidate.DownCopy()) ||
+                        blocks.GetChunkAtBlockPos(candidate) == null) continue;
+
+                    if (blocks.GetBlock(candidate.DownCopy()).SideSolid[BlockFacing.UP.Index] &&
+                        blocks.GetBlock(candidate).Replaceable >= 6000 &&
+                        blocks.GetBlock(candidate.UpCopy()).Replaceable >= 6000 &&
+                        blocks.GetBlock(candidate, BlockLayersAccess.Fluid).Id == 0) return candidate;
+                }
+            }
+
+            return null;
+        }
+
+        static Vec3d FindJuxtielSpace(BlockPos spike, Entity sacrifice)
+        {
+            var world = sapi.World;
+            var blocks = world.BlockAccessor;
+            var clearance = new Cuboidf(-1.95f, 0, -1.95f, 1.95f, 13.4f, 1.95f);
+            for (int step = 0; step < 8; step++)
+            {
+                double angle = step * Math.PI / 4;
+                var candidate = new BlockPos(spike.X + (int)Math.Round(7 * Math.Cos(angle)),
+                    (int)Math.Floor(sacrifice.Pos.Y), spike.Z + (int)Math.Round(7 * Math.Sin(angle)), spike.dimension);
+                if (!blocks.IsValidPos(candidate.UpCopy(14)) || blocks.GetChunkAtBlockPos(candidate) == null)
+                    continue;
+                var packed = candidate.ToVec3d().Add(.5, .04, .5);
+                if (!world.CollisionTester.IsColliding(blocks, clearance, packed, false))
+                    return new Vec3d(candidate.X + .5, candidate.Y + .04, candidate.Z + .5);
+            }
+            return null;
         }
     }
 

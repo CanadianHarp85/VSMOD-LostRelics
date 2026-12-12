@@ -41,12 +41,12 @@ namespace LostRelics
             var wearers = new List<Entity>();
             foreach (var p in sapi.World.AllOnlinePlayers)
             {
-                if (p.Entity != null && LostRelicsMod.Worn(p.Entity, "animalism")) wearers.Add(p.Entity);
+                if (p.Entity is { Alive: true } && LostRelicsMod.Worn(p.Entity, "animalism")) wearers.Add(p.Entity);
             }
 
             foreach (var w in wearers)
             {
-                foreach (var e in sapi.World.GetEntitiesAround(w.Pos.XYZ, Range, 8, IsAnimal))
+                foreach (var e in sapi.World.GetEntitiesAround(w.Pos.XYZ, Range, 8, e => e.Pos.Dimension == w.Pos.Dimension && IsAnimal(e) && e.Pos.SquareDistanceTo(w.Pos) <= Range * Range))
                 {
                     var wa = e.WatchedAttributes;
                     if (!wa.HasAttribute(OrigKey))

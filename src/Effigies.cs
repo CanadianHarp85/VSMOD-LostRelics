@@ -58,7 +58,7 @@ namespace LostRelics
             foreach (var kv in effigies)
             {
                 if (kv.Value != "valkoyev") continue;
-                if (pos.DistanceTo(kv.Key.X + 0.5, kv.Key.Y + 0.5, kv.Key.Z + 0.5) <= RepelRange) return true;
+                if (pos.DistanceTo(kv.Key.X + 0.5, kv.Key.InternalY + 0.5, kv.Key.Z + 0.5) <= RepelRange) return true;
             }
             return false;
         }
@@ -72,22 +72,22 @@ namespace LostRelics
             var list = new List<KeyValuePair<BlockPos, string>>(effigies);
             foreach (var kv in list)
             {
-                var center = new Vec3d(kv.Key.X + 0.5, kv.Key.Y + 0.5, kv.Key.Z + 0.5);
+                var center = new Vec3d(kv.Key.X + 0.5, kv.Key.InternalY + 0.5, kv.Key.Z + 0.5);
                 switch (kv.Value)
                 {
-                    case "seraph": Seraph(center); break;
-                    case "valkoyev": Repel(center); break;
-                    case "drifter": if (tickCount % 3 == 0) Attract(center); break;
+                    case "seraph": Seraph(center, kv.Key.dimension); break;
+                    case "valkoyev": Repel(center, kv.Key.dimension); break;
+                    case "drifter": if (tickCount % 3 == 0) Attract(center, kv.Key.dimension); break;
                 }
             }
         }
 
-        static void Seraph(Vec3d center)
+        static void Seraph(Vec3d center, int dimension)
         {
-            foreach (var e in sapi.World.GetEntitiesAround(center, 2.5f, 2.5f, e => e is EntityPlayer && e.Alive))
+            foreach (var e in sapi.World.GetEntitiesAround(center, 2.5f, 2.5f, e => e is EntityPlayer && e.Alive && e.Pos.Dimension == dimension))
             {
                 // "within 1 block": the player's feet are within ~1.5 blocks of the effigy's centre.
-                double dx = e.Pos.X - center.X, dz = e.Pos.Z - center.Z, dy = e.Pos.Y - (center.Y - 0.5);
+                double dx = e.Pos.X - center.X, dz = e.Pos.Z - center.Z, dy = e.Pos.InternalY - (center.Y - 0.5);
                 if (dx * dx + dz * dz > 1.5 * 1.5 || Math.Abs(dy) > 1.6) continue;
                 var health = e.GetBehavior<EntityBehaviorHealth>();
                 if (health == null || health.Health >= health.MaxHealth) continue;
@@ -96,9 +96,9 @@ namespace LostRelics
             }
         }
 
-        static void Repel(Vec3d center)
+        static void Repel(Vec3d center, int dimension)
         {
-            foreach (var e in sapi.World.GetEntitiesAround(center, RepelRange, RepelRange, IsDrifter))
+            foreach (var e in sapi.World.GetEntitiesAround(center, RepelRange, RepelRange, e => IsDrifter(e) && e.Pos.Dimension == dimension))
             {
                 double dist = e.Pos.XYZ.DistanceTo(center);
                 if (dist > RepelRange) continue;
@@ -107,15 +107,15 @@ namespace LostRelics
                 double dx = e.Pos.X - center.X, dz = e.Pos.Z - center.Z;
                 double len = Math.Sqrt(dx * dx + dz * dz);
                 if (len < 0.01) { dx = 1; dz = 0; len = 1; }
-                var target = new Vec3d(center.X + dx / len * (RepelRange + 6), e.Pos.Y, center.Z + dz / len * (RepelRange + 6));
+                var target = new Vec3d(center.X + dx / len * (RepelRange + 6), e.Pos.InternalY, center.Z + dz / len * (RepelRange + 6));
                 ai.TaskManager.StopTasks();
                 ai.PathTraverser.WalkTowards(target, 0.04f, 1f, () => { }, () => { });
             }
         }
 
-        static void Attract(Vec3d center)
+        static void Attract(Vec3d center, int dimension)
         {
-            foreach (var e in sapi.World.GetEntitiesAround(center, AttractRange, 12, IsDrifter))
+            foreach (var e in sapi.World.GetEntitiesAround(center, AttractRange, 12, e => IsDrifter(e) && e.Pos.Dimension == dimension))
             {
                 double dist = e.Pos.XYZ.DistanceTo(center);
                 if (dist < 3 || dist > AttractRange) continue;
