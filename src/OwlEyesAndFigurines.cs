@@ -25,8 +25,9 @@ namespace LostRelics
         public void OnRenderFrame(float deltaTime, EnumRenderStage stage)
         {
             Restore();
+            if (stage != EnumRenderStage.Before) return;
             var player = api.World.Player?.Entity;
-            if (!LostRelicsMod.Worn(player, "owleyes")) return;
+            if (player is not { Alive: true } || !LostRelicsMod.Worn(player, "owleyes")) return;
             var calendar = api.World.Calendar;
             if (calendar.GetSunPosition(player.Pos.XYZ, calendar.TotalDays).Y >= 0) return;
 
@@ -88,7 +89,9 @@ namespace LostRelics
         internal static void Start(ICoreServerAPI api)
         {
             Fields.Clear();
-            hasDragonTag = api.EntityTagRegistry.TryCreateTagSet(out dragonTag, (IEnumerable<string>)new[] { "dragon" }) == TagRegistryError.None;
+            hasDragonTag = false;
+            api.Event.ServerRunPhase(EnumServerRunPhase.RunGame, () =>
+                hasDragonTag = api.EntityTagRegistry.TryCreateTagSet(out dragonTag, (IEnumerable<string>)new[] { "dragon" }) == TagRegistryError.None);
             api.Event.RegisterGameTickListener(_ => CalmActiveHunters(api), 500);
         }
 
@@ -109,7 +112,7 @@ namespace LostRelics
                 entity.Pos.XYZ.SquareDistanceTo(pos.X + .5, pos.InternalY + .5, pos.Z + .5) > Radius * Radius) return false;
             if (!dragon) return code.Path == "bear" || code.Path.StartsWith("bear-", StringComparison.Ordinal);
             return (hasDragonTag && entity.Properties.Tags.Overlaps(dragonTag)) ||
-                code.Path.Split('-').Contains("dragon", StringComparer.Ordinal);
+                code.Path.Split(['-', '_']).Contains("dragon", StringComparer.Ordinal);
         }
 
         internal static bool AggressiveTask(object task)
@@ -129,9 +132,11 @@ namespace LostRelics
                 foreach (var entity in api.World.GetEntitiesAround(center, Radius, Radius, e => Matches(e, pos, dragon)))
                 {
                     if (!checkedEntities.Add(entity.EntityId)) continue;
-                    var ai = entity.GetBehavior<EntityBehaviorTaskAI>();
-                    if (ai?.TaskManager.ActiveTasksBySlot.Any(AggressiveTask) == true)
-                        ai.TaskManager.StopTasks();
+                    var manager = entity.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
+                    if (manager == null) continue;
+                    var tasks = manager.ActiveTasksBySlot;
+                    for (int slot = 0; slot < tasks.Length; slot++)
+                        if (AggressiveTask(tasks[slot])) manager.StopTask(slot);
                 }
             }
         }
