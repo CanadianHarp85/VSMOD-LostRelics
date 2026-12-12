@@ -217,33 +217,65 @@ namespace LostRelics
         Vec3d Waypoint(Vintagestory.API.Datastructures.ITreeAttribute route)
         {
             var to = Destination(route);
-            var cruise = route.GetDouble("cruise");
+            double offset = to.InternalY - to.Y;
+            var cruise = route.GetDouble("cruise") + offset;
             return route.GetInt("phase") switch
             {
                 0 => new Vec3d(route.GetDouble("originX"), cruise, route.GetDouble("originZ")),
                 1 => new Vec3d(to.X + .5, cruise, to.Z + .5),
-                _ => new Vec3d(to.X + .5, to.Y + .75, to.Z + .5)
+                _ => new Vec3d(to.X + .5, to.InternalY + .75, to.Z + .5)
             };
         }
 
         void AdvanceFlight(Vintagestory.API.Datastructures.ITreeAttribute route, bool mounted)
         {
-            if (!mounted) return;
-            if (!LampRegistry.DestinationActive(Destination(route), route.GetString("channel")))
+            var destination = Destination(route);
+            if (!RouteMatchesDimension(route))
             {
-                if (GetBehavior<EntityBehaviorSeatable>()?.Controller is EntityPlayer rider)
-                    LampRegistry.Notice(rider.Player as Vintagestory.API.Server.IServerPlayer, "lamp-no-pair");
                 FinishFlight();
                 return;
             }
-            if (Pos.XYZ.SquareDistanceTo(Waypoint(route)) > .04) return;
+            if (!mounted) return;
+
+            if (!LampRegistry.DestinationActive(destination, route.GetString("channel")))
+            {
+                StopAndNotify("lamp-no-pair");
+                return;
+            }
+
             int phase = route.GetInt("phase");
+            if (phase == 2 && !HasLandingClearance(World.BlockAccessor, destination))
+            {
+                StopAndNotify("lamp-landing-blocked");
+                return;
+            }
+            if (Pos.XYZ.SquareDistanceTo(Waypoint(route)) > .04) return;
             if (phase == 2) FinishFlight();
             else
             {
                 route.SetInt("phase", phase + 1);
                 WatchedAttributes.MarkPathDirty(RouteAttr);
             }
+
+            void StopAndNotify(string message)
+            {
+                if (GetBehavior<EntityBehaviorSeatable>()?.Controller is EntityPlayer rider)
+                    LampRegistry.Notice(rider.Player as Vintagestory.API.Server.IServerPlayer, message);
+                FinishFlight();
+            }
+        }
+
+        bool RouteMatchesDimension(Vintagestory.API.Datastructures.ITreeAttribute route)
+            => route.GetInt("dimension") == Pos.Dimension;
+
+        internal static bool HasLandingClearance(IBlockAccessor blocks, BlockPos destination)
+        {
+            var bottom = destination.UpCopy();
+            var top = destination.UpCopy(2);
+            return blocks.IsValidPos(bottom) && blocks.IsValidPos(top) &&
+                blocks.GetChunkAtBlockPos(bottom) != null &&
+                blocks.GetBlock(bottom).GetCollisionBoxes(blocks, bottom) is not { Length: > 0 } &&
+                blocks.GetBlock(top).GetCollisionBoxes(blocks, top) is not { Length: > 0 };
         }
 
         void FinishFlight()
@@ -260,7 +292,7 @@ namespace LostRelics
             ForwardSpeed = 0;
             AngularVelocity = 0;
             Pos.Motion.Set(0, 0, 0);
-            if (rider == null) return;
+            if (rider == null || !RouteMatchesDimension(route)) return;
             var delta = Waypoint(route) - Pos.XYZ;
             var distance = delta.Length();
             if (distance < .06) return;
