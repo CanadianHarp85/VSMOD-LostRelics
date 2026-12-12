@@ -276,7 +276,9 @@ namespace LostRelics
             api.Event.LevelFinalize += OnClientLevelFinalize;
             JewelryTab.Setup(api, this);
             ClientEffects.Start(api);
-            api.Event.RegisterRenderer(new OwlEyes(api), EnumRenderStage.Before, "lostrelics-owleyes");
+            var owlEyes = new OwlEyes(api);
+            api.Event.RegisterRenderer(owlEyes, EnumRenderStage.Before, "lostrelics-owleyes");
+            api.Event.RegisterRenderer(owlEyes, EnumRenderStage.Done, "lostrelics-owleyes-restore");
             DrifterSenses.Start(api);
             Nightmare.StartClient(api);
         }

@@ -77,7 +77,7 @@ namespace LostRelics
 
     public class InventoryJewelry : InventoryBase
     {
-        public const string ClassName = "lostrelicsjewelry";
+        public new const string ClassName = "lostrelicsjewelry";
         public static readonly string[] SlotTypes = { "ring", "ring", "ring", "ring", "necklace", "circlet", "gauntlet", "belt", "liftbag",
                                                       "cloak", "ring", "gauntlet", "ring", "necklace",
                                                       "belt", "gauntlet", "circlet", "necklace", "ring" };
