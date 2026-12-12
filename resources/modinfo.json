@@ -6,7 +6,7 @@
   "SniperGecko"
  ],
  "description": "Charcoal-black Ancient Chests hide in ruins, holding rings, necklaces, belts, scrolls, effigies, a glider frame and a magic carpet. Equip relics beside the character preview. Bind spells and travel by carpet between paired Genie’s Lamps.",
- "version": "1.5.14",
+ "version": "1.5.15",
  "side": "Universal",
  "requiredOnClient": true,
  "requiredOnServer": true,

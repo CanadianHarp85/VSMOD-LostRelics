@@ -93,7 +93,7 @@ namespace LostRelics
         internal void Add(ItemSlot source)
         {
             if (Lit || Count >= 2 || source.Empty) return;
-            flowers[Count] = source.TakeOut(1);
+            flowers[Array.FindIndex(flowers, stack => stack == null)] = source.TakeOut(1);
             source.MarkDirty();
             MarkDirty(true);
         }
@@ -162,6 +162,7 @@ namespace LostRelics
             base.ToTreeAttributes(tree);
             for (int i = 0; i < flowers.Length; i++)
                 if (flowers[i] != null) tree.SetItemstack("flower" + i, flowers[i]);
+                else tree.RemoveAttribute("flower" + i);
         }
 
         public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)

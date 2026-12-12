@@ -292,7 +292,7 @@ namespace LostRelics
                         !IsJuxtielAltar(sapi.World.BlockAccessor, p)) continue;
                 }
                 else if ((creation ? !drifter : !valkoyev) || !IsAltar(sapi.World.BlockAccessor, p, creation)) continue;
-                double d = entity.Pos.SquareDistanceTo(p.X + 0.5, p.Y + 0.5, p.Z + 0.5);
+                double d = entity.Pos.SquareDistanceTo(p.X + 0.5, p.InternalY + 0.5, p.Z + 0.5);
                 if (d <= best) { best = d; spike = p; }
             }
             if (spike == null) return;
@@ -621,7 +621,7 @@ namespace LostRelics
         {
             var at = target.Pos.XYZ;
             World.PlaySoundAt(new AssetLocation("game:sounds/effect/smallexplosion"), at.X, at.Y, at.Z, null, false, 64, 1f);
-            World.PlaySoundAt(new AssetLocation("game:sounds/weather/lightning-near"), Pos.X, Pos.Y + 20, Pos.Z, null, false, 128, 0.8f);
+            World.PlaySoundAt(new AssetLocation("game:sounds/weather/lightning-near"), Pos.X, Pos.InternalY + 20, Pos.Z, null, false, 128, 0.8f);
             Fx.Ring(World, at.AddCopy(0, 0.2, 0), 4, ColorUtil.ToRgba(255, 120, 200, 255));
             foreach (var e in World.GetEntitiesAround(at, 4, 4, x => x is EntityPlayer p && p.Alive))
             {
