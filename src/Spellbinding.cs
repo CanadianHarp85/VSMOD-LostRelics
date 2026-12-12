@@ -71,7 +71,7 @@ namespace LostRelics
             var world = api.World;
             int dimension = caster.Pos.Dimension;
             double offset = caster.Pos.InternalY - caster.Pos.Y;
-            var from = caster.Pos.XYZ.Add(0, caster.LocalEyePos.Y + offset, 0);
+            var from = caster.Pos.XYZ.Add(0, caster.LocalEyePos.Y, 0);
             var limit = from + caster.Pos.GetViewVector().ToVec3d().Normalize() * Range;
             BlockSelection block = null;
             EntitySelection entity = null;
@@ -81,7 +81,7 @@ namespace LostRelics
             if (entity?.Entity != null) target = entity.Entity.Pos.XYZ.Add(0, 0.5, 0);
             else if (block != null)
             {
-                target = new Vec3d(block.Position.X + block.HitPosition.X, block.Position.Y + block.HitPosition.Y,
+                target = new Vec3d(block.Position.X + block.HitPosition.X, block.Position.InternalY + block.HitPosition.Y,
                     block.Position.Z + block.HitPosition.Z);
             }
             else
@@ -93,9 +93,9 @@ namespace LostRelics
                 world.RayTraceForSelection(limit, new Vec3d(limit.X, offset, limit.Z), ref block, ref entity,
                     (pos, b) => b.Id != 0 && !b.IsLiquid(), _ => false);
                 if (block == null) return false;
-                target = new Vec3d(limit.X, block.Position.Y + block.HitPosition.Y, limit.Z);
+                target = new Vec3d(limit.X, block.Position.InternalY + block.HitPosition.Y, limit.Z);
             }
-            var at = new BlockPos((int)Math.Floor(target.X), (int)Math.Floor(target.Y), (int)Math.Floor(target.Z), dimension);
+            var at = new BlockPos(0).SetAndCorrectDimension(target);
             if (!world.Claims.TryAccess(player, at, EnumBlockAccessFlags.Use)) return false;
             Strike();
             for (int i = 1; i < StrikeCount; i++) api.Event.RegisterCallback(_ => Strike(), i * StrikeIntervalMs);
