@@ -21,7 +21,7 @@ namespace LostRelics
 
         string Kind => Variant["type"] ?? Code.Path.Replace("book-", "");
 
-        /// <summary>Books that spend uses: the Book of Rituals, its two shrine forms and the Binding of Binds.</summary>
+        /// <summary>Books that spend uses: the Tome of Rituals, its two shrine forms and the Binding of Binds.</summary>
         bool HasUses => Kind is "thunderlord" or "rotted" or "blessed" or "binding";
 
         public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)

@@ -13,12 +13,12 @@ using Vintagestory.GameContent;
 namespace LostRelics
 {
     /// <summary>
-    /// Uses of the ritual books. A book holds three uses and gains one back at each in-game noon.
-    /// A ritual book breaks when its last use is spent. The Binding of Binds only runs dry until the next noon.
+    /// Uses of the Tome of Rituals and what is made from it. A tome holds seven uses and gains one back at each in-game noon.
+    /// A tome breaks when its last use is spent. The Binding of Binds only runs dry until the next noon.
     /// </summary>
     public static class RitualUses
     {
-        public const int Max = 3;
+        public const int Max = 7;
         const string UsesAttr = "ritualUses", NoonAttr = "ritualNoon";
 
         /// <summary>How many noons have passed since the world began.</summary>
@@ -64,7 +64,7 @@ namespace LostRelics
 
     /// <summary>
     /// Ritual books and RetroTale's shrines. RetroTale is found by block code, so it stays optional.
-    /// The Book of Rituals takes on the nature of a shrine it touches, and that book raises a new shrine from a riveted metal block.
+    /// The Tome of Rituals takes on the nature of a shrine it touches, and that book raises a new shrine from a riveted metal block.
     /// </summary>
     public static class ShrineRituals
     {
@@ -86,7 +86,7 @@ namespace LostRelics
             return path.EndsWith("-riveted-iron", StringComparison.Ordinal) ? "rotted" : path.EndsWith("-riveted-gold", StringComparison.Ordinal) ? "blessed" : null;
         }
 
-        /// <summary>Book of Rituals used on a shrine. The book keeps the uses it has left.</summary>
+        /// <summary>Tome of Rituals used on a shrine. The book keeps the uses it has left.</summary>
         public static bool TryConvert(IServerPlayer player, ItemSlot slot, BlockPos pos)
         {
             var world = player.Entity.World;
