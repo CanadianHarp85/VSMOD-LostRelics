@@ -184,5 +184,7 @@
  "ritual-raised-blessed": "The gold rises into a Divine Altar.",
  "ritual-wrongmetal-rotted": "The Rotted Tome needs a riveted iron block.",
  "ritual-wrongmetal-blessed": "The Blessed Tome needs a riveted gold block.",
- "ritual-needs-retrotale": "Nothing happens. The shrines belong to RetroTale."
+ "ritual-needs-retrotale": "Nothing happens. The shrines belong to RetroTale.",
+ "item-tongsoflemnos": "Tongs of Lemnos",
+ "desc-tongsoflemnos": "Steel tongs that never break. Hold them and sneak for 3 seconds to stand at the Vulcan Forge. Do it again to go back. Pain, letting go of sneak or switching items stops it."
 }

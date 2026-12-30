@@ -25,6 +25,23 @@ namespace LostRelics
         }
     }
 
+    /// <summary>
+    /// Tongs of Lemnos: steel tongs that never wear out. RetroTale watches for them to open the way to the Vulcan Forge.
+    /// </summary>
+    public class ItemLemnosTongs : ItemTongs
+    {
+        public override void DamageItem(IWorldAccessor world, Entity byEntity, ItemSlot itemslot, int amount = 1, bool destroyOnZeroDurability = true)
+        {
+            // Never breaks.
+        }
+
+        public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
+        {
+            base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
+            dsc.AppendLine(Lang.Get("lostrelics:desc-tongsoflemnos"));
+        }
+    }
+
     public static class Hephaestus
     {
         /// <summary>Heat remembered per work piece (the anvil's work item stack instance).</summary>

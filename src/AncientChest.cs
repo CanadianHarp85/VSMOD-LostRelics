@@ -61,6 +61,7 @@ namespace LostRelics
             var pool = new System.Collections.Generic.List<string>(RelicPool);
             if (ResoluteCompat.Enabled(Api)) pool.AddRange(ResoluteOnlyPool);
             if (ThunderlordRitual.Available(Api) || Api.ModLoader.IsModEnabled("retrotale")) pool.Add("book-thunderlord");
+            if (Api.ModLoader.IsModEnabled("retrotale")) pool.Add("tongsoflemnos");
             var code = pool[Api.World.Rand.Next(pool.Count)];
             var loc = code.Contains(":") ? new AssetLocation(code) : new AssetLocation(LostRelicsMod.Domain, code);
             ItemStack stack = null;

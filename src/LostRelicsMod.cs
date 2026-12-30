@@ -85,6 +85,7 @@ namespace LostRelics
             api.RegisterItemClass("LostRelicsGliderFrame", typeof(ItemGliderFrame));
             api.RegisterItemClass("LostRelicsTempPick", typeof(ItemTempPickaxe));
             api.RegisterItemClass("LostRelicsHephaestusHammer", typeof(ItemHephaestusHammer));
+            api.RegisterItemClass("LostRelicsTongs", typeof(ItemLemnosTongs));
             api.RegisterItemClass("LostRelicsBook", typeof(ItemRelicBook));
             api.RegisterBlockEntityClass("LostRelicsAncientChest", typeof(BlockEntityAncientChest));
             api.RegisterBlockEntityClass("LostRelicsEffigy", typeof(BlockEntityEffigy));

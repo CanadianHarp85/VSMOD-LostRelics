@@ -1,0 +1,14 @@
+[
+ {
+  "file": "lostrelics:itemtypes/tongsoflemnos.json",
+  "op": "replace",
+  "path": "/enabled",
+  "value": true,
+  "side": "Server",
+  "dependsOn": [
+   {
+    "modid": "retrotale"
+   }
+  ]
+ }
+]
