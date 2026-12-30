@@ -183,20 +183,21 @@ namespace LostRelics
         }
 
         /// <summary>The creature the player points at, further than an arm can reach.</summary>
-        public static Entity Aim(EntityPlayer ep, EntitySelection selected)
+        public static Entity Aim(EntityPlayer ep, EntitySelection selected, BlockSelection block)
         {
             if (CanBind(selected?.Entity)) return selected.Entity;
             var from = ep.Pos.XYZ.Add(0, ep.LocalEyePos.Y, 0);
             var look = ep.Pos.GetViewVector().ToVec3d().Normalize();
             Entity best = null;
-            double closest = double.MaxValue;
+            // A block the player points at hides whatever stands behind it.
+            double closest = block?.Position == null ? double.MaxValue : from.DistanceTo(block.Position.ToVec3d().Add(block.HitPosition ?? new Vec3d(0.5, 0.5, 0.5)));
             foreach (var e in ep.World.GetEntitiesAround(ep.Pos.XYZ, (float)Reach + 1, (float)Reach + 1, CanBind))
             {
                 double tall = e.SelectionBox.Y2, wide = Math.Max(0.4, e.SelectionBox.XSize / 2) + 0.15;
                 double along = Math.Clamp((e.Pos.X - from.X) * look.X + (e.Pos.Y + tall / 2 - from.Y) * look.Y + (e.Pos.Z - from.Z) * look.Z, 0, Reach);
                 double dx = from.X + look.X * along - e.Pos.X, dy = from.Y + look.Y * along - e.Pos.Y, dz = from.Z + look.Z * along - e.Pos.Z;
                 if (along < 0.2 || along >= closest || dy < -0.2 || dy > tall + 0.2 || dx * dx + dz * dz > wide * wide) continue;
-                var wall = ep.World.InteresectionTester.GetSelectedBlock(from, e.Pos.XYZ.Add(0, tall / 2, 0), (pos, block) => block.CollisionBoxes is { Length: > 0 });
+                var wall = ep.World.InteresectionTester.GetSelectedBlock(from, e.Pos.XYZ.Add(0, tall / 2, 0), (pos, solid) => solid.CollisionBoxes is { Length: > 0 });
                 if (wall == null) (closest, best) = (along, e);
             }
             return best;

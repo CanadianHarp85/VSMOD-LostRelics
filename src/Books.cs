@@ -122,7 +122,7 @@ namespace LostRelics
         {
             bool server = api.Side == EnumAppSide.Server;
             var player = ep.Player as IServerPlayer;
-            var target = Binding.Aim(ep, entitySel);
+            var target = Binding.Aim(ep, entitySel, blockSel);
             int left = RitualUses.Left(slot.Itemstack, api.World);
             if (ep.Controls.FloorSitting)
             {
