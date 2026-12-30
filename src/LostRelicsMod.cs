@@ -75,6 +75,7 @@ namespace LostRelics
         public override void Start(ICoreAPI api)
         {
             Api = api;
+            Factions.Reset(api.Side);
             api.RegisterItemClass("LostRelicsJewelry", typeof(ItemJewelry));
             api.RegisterItemClass("LostRelicsCarpetItem", typeof(ItemMagicCarpet));
             api.RegisterItemClass("LostRelicsScroll", typeof(ItemRelicScroll));
@@ -126,6 +127,7 @@ namespace LostRelics
             Warding.StartServer(api);
             Cloaks.StartServer(api);
             Rigidity.StartServer(api);
+            Binding.StartServer(api);
             ResoluteCompat.StartServer(api);
             ThunderlordRitual.StartServer(api);
             Nightmare.StartServer(api);

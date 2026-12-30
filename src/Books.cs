@@ -21,15 +21,19 @@ namespace LostRelics
 
         string Kind => Variant["type"] ?? Code.Path.Replace("book-", "");
 
+        /// <summary>Books that spend uses: the Book of Rituals, its two shrine forms and the Binding of Binds.</summary>
+        bool HasUses => Kind is "thunderlord" or "rotted" or "blessed" or "binding";
+
         public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
         {
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
             dsc.AppendLine(Lang.Get("lostrelics:desc-" + Code.Path));
+            if (HasUses) dsc.AppendLine(Lang.Get("lostrelics:ritual-uses", RitualUses.Left(inSlot.Itemstack, world), RitualUses.Max));
         }
 
         public override string GetHeldTpUseAnimation(ItemSlot activeHotbarSlot, Entity forEntity)
         {
-            return Kind == "warding" ? "interactstatic" : base.GetHeldTpUseAnimation(activeHotbarSlot, forEntity);
+            return Kind is "warding" or "binding" ? "interactstatic" : base.GetHeldTpUseAnimation(activeHotbarSlot, forEntity);
         }
 
         public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
@@ -81,13 +85,23 @@ namespace LostRelics
             {
                 if (api.Side != EnumAppSide.Server || blockSel == null || ep.Player is not IServerPlayer ritualist)
                     return;
+                if (ShrineRituals.TryConvert(ritualist, slot, blockSel.Position)) return;
                 if (ThunderlordRitual.TrySummonOffering(ritualist, blockSel.Position))
                     return;
-                if (ThunderlordRitual.TryCharge(ritualist, blockSel.Position))
-                {
-                    slot.TakeOut(1);
-                    slot.MarkDirty();
-                }
+                if (ThunderlordRitual.TryCharge(ritualist, blockSel.Position)) RitualUses.Spend(ep, slot, true);
+                return;
+            }
+
+            if (Kind is "rotted" or "blessed")
+            {
+                if (api.Side == EnumAppSide.Server && blockSel != null && ep.Player is IServerPlayer keeper &&
+                    ShrineRituals.TryRaise(keeper, blockSel.Position, Kind)) RitualUses.Spend(ep, slot, true);
+                return;
+            }
+
+            if (Kind == "binding")
+            {
+                UseBinding(slot, ep, blockSel, entitySel);
                 return;
             }
 
@@ -100,6 +114,39 @@ namespace LostRelics
             }
         }
 
+        /// <summary>
+        /// Sitting is for rituals: banish a creature, charge a beacon or raise a shrine.
+        /// Standing, a creature in sight is bound with those around it, and anything else wards like the Book of Warding.
+        /// </summary>
+        void UseBinding(ItemSlot slot, EntityPlayer ep, BlockSelection blockSel, EntitySelection entitySel)
+        {
+            bool server = api.Side == EnumAppSide.Server;
+            var player = ep.Player as IServerPlayer;
+            var target = Binding.Aim(ep, entitySel);
+            int left = RitualUses.Left(slot.Itemstack, api.World);
+            if (ep.Controls.FloorSitting)
+            {
+                if (!server || player == null) return;
+                if (target != null) { Binding.Banish(target); return; }
+                if (blockSel == null || ThunderlordRitual.TrySummonOffering(player, blockSel.Position)) return;
+                if (left <= 0) ShrineRituals.Tell(player, "lostrelics:ritual-spent");
+                else if (ShrineRituals.TryRaise(player, blockSel.Position, null) || ThunderlordRitual.TryCharge(player, blockSel.Position))
+                    RitualUses.Spend(ep, slot, false);
+                return;
+            }
+            if (target != null && Binding.AnyLoose(target))
+            {
+                if (left > 0)
+                {
+                    if (server && Binding.Bind(target) > 0) RitualUses.Spend(ep, slot, false);
+                    return;
+                }
+                if (server) ShrineRituals.Tell(player, "lostrelics:ritual-spent");
+            }
+            if (server) Warding.Begin(ep);
+            else Movement.WardingActive = true;
+        }
+
         public override void OnBeforeRender(ICoreClientAPI capi, ItemStack itemstack, EnumItemRenderTarget target, ref ItemRenderInfo renderinfo)
         {
             base.OnBeforeRender(capi, itemstack, target, ref renderinfo);
@@ -108,7 +155,8 @@ namespace LostRelics
 
         public override bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel)
         {
-            if (Kind != "warding" || !(byEntity is EntityPlayer ep)) return false;
+            if (Kind is not ("warding" or "binding") || !(byEntity is EntityPlayer ep)) return false;
+            if (Kind == "binding" && !(api.Side == EnumAppSide.Client ? Movement.WardingActive : Warding.IsWarding(ep))) return false;
             if (api.Side == EnumAppSide.Client)
             {
                 Movement.WardingActive = true;
@@ -132,7 +180,7 @@ namespace LostRelics
 
         void End(EntityAgent byEntity)
         {
-            if (Kind != "warding") return;
+            if (Kind is not ("warding" or "binding")) return;
             if (api.Side == EnumAppSide.Client) Movement.WardingActive = false;
             else if (byEntity is EntityPlayer ep) Warding.End(ep);
         }

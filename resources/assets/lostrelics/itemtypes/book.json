@@ -11,7 +11,10 @@
     "soaring",
     "rigidity",
     "valois",
-    "thunderlord"
+    "thunderlord",
+    "rotted",
+    "blessed",
+    "binding"
    ]
   }
  ],
@@ -65,6 +68,30 @@
    },
    "gem": {
     "base": "lostrelics:item/gem-red"
+   }
+  },
+  "*-rotted": {
+   "cover": {
+    "base": "lostrelics:item/cover-rotted"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-ochre"
+   }
+  },
+  "*-blessed": {
+   "cover": {
+    "base": "lostrelics:item/cover-blessed"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-pearl"
+   }
+  },
+  "*-binding": {
+   "cover": {
+    "base": "lostrelics:item/cover-binding"
+   },
+   "gem": {
+    "base": "lostrelics:item/gem-rainbow"
    }
   }
  },

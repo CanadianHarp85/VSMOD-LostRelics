@@ -31,7 +31,7 @@ namespace LostRelics
         static bool IsAnimal(Entity e)
         {
             if (e == null || e is EntityPlayer || !(e is EntityAgent) || !e.Alive) return false;
-            if (e.HasTags("rust-creature")) return false;
+            if (Factions.Has(e, "rust-creature")) return false;
             return e.HasBehavior("multiply") || e.HasBehavior("grow") || e.HasBehavior("milkable")
                 || e.HasBehavior("ropetieable") || e.HasBehavior("pettable") || e.HasBehavior("multiplybase");
         }

@@ -1,0 +1,26 @@
+[
+ {
+  "ingredientPattern": "RWB",
+  "width": 3,
+  "height": 1,
+  "shapeless": true,
+  "ingredients": {
+   "R": {
+    "type": "item",
+    "code": "lostrelics:book-rotted"
+   },
+   "W": {
+    "type": "item",
+    "code": "lostrelics:book-warding"
+   },
+   "B": {
+    "type": "item",
+    "code": "lostrelics:book-blessed"
+   }
+  },
+  "output": {
+   "type": "item",
+   "code": "lostrelics:book-binding"
+  }
+ }
+]

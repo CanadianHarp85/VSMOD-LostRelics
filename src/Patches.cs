@@ -117,6 +117,7 @@ namespace LostRelics
             Try("InventoryGeneric.GetTransitionSpeedMul", () => h.Patch(AccessTools.Method(typeof(InventoryGeneric), nameof(InventoryGeneric.GetTransitionSpeedMul)), postfix: new HarmonyMethod(typeof(Nightmare), nameof(Nightmare.TransitionSpeedPostfix))));
 
             ResoluteCompat.ApplyPatches(h, log);
+            Binding.ApplyPatches(h, log);
 
             Try("BlockSchematic.PlaceEntitiesAndBlockEntities", () => h.Patch(AccessTools.Method(typeof(BlockSchematic), nameof(BlockSchematic.PlaceEntitiesAndBlockEntities)), postfix: M(nameof(SchematicPostfix))));
         }
