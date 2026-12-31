@@ -318,14 +318,18 @@ namespace LostRelics
             return true;
         }
 
-        static readonly FieldInfo sprintCounter = AccessTools.Field(typeof(EntityBehaviorHunger), "sprintCounter");
+        static readonly FieldInfo movementPenalty = AccessTools.Field(typeof(EntityBehaviorHunger), "movementPenalty");
+
+        /// <summary>Extra satiety a second of sprinting costs over walking: vanilla's 2.22 - 0.72.</summary>
+        const float SprintSatietyPerSecond = 1.5f;
 
         /// <summary>Counts as <paramref name="seconds"/> of sprinting for hunger.</summary>
         public static void AddSprintHunger(EntityPlayer ep, float seconds)
         {
             var h = ep.GetBehavior<EntityBehaviorHunger>();
-            if (h == null || sprintCounter == null) return;
-            sprintCounter.SetValue(h, (float)sprintCounter.GetValue(h) + seconds);
+            if (h == null || movementPenalty == null) return;
+            float speed = ep.World.Calendar.SpeedOfTime * ep.World.Calendar.CalendarSpeedMul / 30f;
+            movementPenalty.SetValue(h, (float)movementPenalty.GetValue(h) + SprintSatietyPerSecond * seconds * speed);
         }
     }
 

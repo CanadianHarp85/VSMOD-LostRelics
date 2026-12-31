@@ -9,6 +9,7 @@ using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
+using Vintagestory.Datastructures;
 
 namespace LostRelics
 {
@@ -35,7 +36,7 @@ namespace LostRelics
             Try("BagInventory.SaveSlotIntoBag", () => h.Patch(AccessTools.Method(typeof(BagInventory), nameof(BagInventory.SaveSlotIntoBag)), postfix: M(nameof(SaveSlotIntoBagPostfix))));
 
             // Aqueri Ring: walk on water.
-            Try("CollisionTester.ApplyTerrainCollision", () => h.Patch(AccessTools.Method(typeof(CollisionTester), nameof(CollisionTester.ApplyTerrainCollision)), postfix: M(nameof(TerrainCollisionPostfix))));
+            Try("CollisionTester.ApplyTerrainCollision", () => h.Patch(AccessTools.Method(typeof(CollisionTester), nameof(CollisionTester.ApplyTerrainCollision), new[] { typeof(Entity), typeof(EntityPos), typeof(float), typeof(Vec3d).MakeByRefType(), typeof(float), typeof(float) }), postfix: M(nameof(TerrainCollisionPostfix))));
 
             // Riftwalker Ring, Necklace of Skulls, Valkoyev Effigy: targeting.
             Try("AI targeting", () =>
@@ -314,10 +315,10 @@ namespace LostRelics
 
         // ---------------------------------------------------------------- Worldgen
 
-        static void SchematicPostfix(BlockSchematic __instance, IBlockAccessor blockAccessor, IWorldAccessor worldForCollectibleResolve, BlockPos startPos)
+        static void SchematicPostfix(BlockSchematic __instance, SchematicPlacementData data)
         {
-            try { AncientChestWorldgen.AfterSchematicPlaced(__instance, blockAccessor, worldForCollectibleResolve, startPos); }
-            catch (Exception e) { worldForCollectibleResolve?.Logger.Warning("[lostrelics] Ancient chest worldgen failed: {0}", e.Message); }
+            try { AncientChestWorldgen.AfterSchematicPlaced(__instance, data.BlockAccessor, data.World, data.StartPos); }
+            catch (Exception e) { data?.World?.Logger.Warning("[lostrelics] Ancient chest worldgen failed: {0}", e.Message); }
         }
     
         // ---------------------------------------------------------------- Necklace of Respiration

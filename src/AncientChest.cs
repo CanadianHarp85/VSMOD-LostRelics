@@ -37,7 +37,7 @@ namespace LostRelics
         bool fusing;
 
         /// <summary>One slot, holding exactly one item; players can take it but never put anything in.</summary>
-        protected override void InitInventory(Block block)
+        public override void InitInventory(Block block)
         {
             base.InitInventory(block);
             if (Inventory != null) Inventory.PutLocked = true;
@@ -197,7 +197,7 @@ namespace LostRelics
 
                 float angle = (ba.GetBlockEntity(pos) as BlockEntityGenericTypedContainer)?.MeshAngle ?? 0;
                 var chunk = ba.GetChunkAtBlockPos(pos);
-                chunk?.BlockEntities?.Remove(pos.Copy());
+                chunk?.BlockEntities?.Remove(pos.ToIndex3d());
                 ba.SetBlock(ancient.BlockId, pos);
                 if (ba.GetBlockEntity(pos) == null) ba.SpawnBlockEntity(ancient.EntityClass, pos);
                 if (ba.GetBlockEntity(pos) is BlockEntityAncientChest be) be.MeshAngle = angle;

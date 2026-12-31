@@ -256,7 +256,7 @@ namespace LostRelics
             }
             if (src.Source == EnumDamageSource.Fall && Worn(ent, "whimsy")) return 0;
             if (src.Source == EnumDamageSource.Fall && Worn(ent, "anchors") && (ent.FeetInLiquid || ent.Swimming || ent.Swimming)) return 0;
-            if (src.Type == EnumDamageType.Fire && Worn(ent, "fire")) dmg *= 0.9f;
+            if (src.Type is EnumDamageType.Fire or EnumDamageType.Lava && Worn(ent, "fire")) dmg *= 0.9f;
             return dmg;
         }
 

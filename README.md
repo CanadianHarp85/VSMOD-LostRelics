@@ -1,4 +1,4 @@
-# Lost Relics (Vintage Story 1.22.x)
+# Lost Relics (Vintage Story 1.23.0-rc.1)
 
 Charcoal-black Ancient Chests replace 4% of worldgen ruin chests (15% of them are bombs). Each holds one relic,
 and relics are found nowhere else:
@@ -40,7 +40,7 @@ credit SniperGecko for the idea and publicly state the mod was built in whole or
 - **Genie's Lamps** take two flowers in either order. Light both lamps on the same channel, then use a Magic Carpet on either to fly to the other. Sneak-right-click with an empty hand to extinguish, then again to recover the flowers. Carpet routes stay within a single dimension.
 - **Magic Carpet** uses W/S to move, A/D to turn, two quick presses of W to boost, and two quick presses of sneak to dismount.
 
-Build with the .NET 10 SDK and a local Vintage Story 1.22.7 install:
+Build with the .NET 10 SDK and a local Vintage Story 1.23.0-rc.1 install:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1

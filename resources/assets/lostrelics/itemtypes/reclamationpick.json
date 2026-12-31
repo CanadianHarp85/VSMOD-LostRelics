@@ -27,6 +27,7 @@
   }
  },
  "heldTpHitAnimation": "breaktool",
+ "damageType": "PiercingAttack",
  "materialDensity": 7800,
  "guiTransform": {
   "translation": {

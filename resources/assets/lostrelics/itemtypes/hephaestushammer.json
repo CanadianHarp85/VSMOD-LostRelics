@@ -19,6 +19,7 @@
  "tooltier": 5,
  "attackpower": 2.5,
  "heldTpHitAnimation": "smithingwide",
+ "damageType": "BluntAttack",
  "shape": {
   "base": "game:item/tool/hammer"
  },
